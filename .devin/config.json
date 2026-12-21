@@ -1,0 +1,28 @@
+{
+  "read_config_from": {
+    "cursor": false,
+    "windsurf": false,
+    "claude": false,
+    "agents_standard": true
+  },
+  "permissions": {
+    "allow": [
+      "Read(**)",
+      "Exec(git status)",
+      "Exec(git diff)",
+      "Exec(pytest)"
+    ],
+    "ask": [
+      "Exec(git push)",
+      "Exec(git commit)",
+      "Exec(pip)",
+      "Exec(uv)"
+    ],
+    "deny": [
+      "Read(.env)",
+      "Read(**/.env)",
+      "Read(**/.env.*)",
+      "Exec(rm)"
+    ]
+  }
+}
