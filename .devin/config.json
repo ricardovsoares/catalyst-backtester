@@ -22,7 +22,9 @@
       "Read(.env)",
       "Read(**/.env)",
       "Read(**/.env.*)",
-      "Exec(rm)"
+      "Exec(rm)",
+      "Exec(devin cloud drs)",
+      "Exec(devin.exe cloud drs)"
     ]
   }
 }
