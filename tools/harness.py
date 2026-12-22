@@ -1,0 +1,65 @@
+"""Harness: lint, formatação, segredos, vulnerabilidades e testes; para no primeiro erro."""
+
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+RAIZ = Path(__file__).resolve().parent.parent
+LINHA_DE_BASE = ".secrets.baseline"
+
+
+def arquivos_do_projeto():
+    """Versionados e novos não ignorados; arquivos .env nunca são abertos."""
+    comando = ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"]
+    saida = subprocess.run(comando, cwd=RAIZ, check=True, capture_output=True).stdout
+    return [
+        nome
+        for nome in saida.decode().split("\0")
+        if nome and not Path(nome).name.startswith(".env") and (RAIZ / nome).is_file()
+    ]
+
+
+def passos():
+    yield "ruff check", ["ruff", "check"]
+    yield "ruff format --check", ["ruff", "format", "--check"]
+    # --no-verify: sem ele, o detect-secrets envia o achado ao provedor para validar
+    yield (
+        "segredos",
+        [
+            "detect_secrets.pre_commit_hook",
+            "--no-verify",
+            "--baseline",
+            LINHA_DE_BASE,
+            *arquivos_do_projeto(),
+        ],
+    )
+    yield (
+        "vulnerabilidades",
+        [
+            "pip_audit",
+            "--strict",
+            "--progress-spinner=off",
+            "--requirement=requirements.txt",
+            "--requirement=requirements-dev.txt",
+        ],
+    )
+    yield "pytest", ["pytest"]
+
+
+def main() -> int:
+    # sem UTF-8, o detect-secrets no Windows pula em silêncio arquivos acentuados
+    ambiente = {**os.environ, "PYTHONUTF8": "1"}
+    for nome, argumentos in passos():
+        print(f"== {nome}", flush=True)
+        comando = [sys.executable, "-m", *argumentos]
+        codigo = subprocess.run(comando, cwd=RAIZ, env=ambiente, check=False).returncode
+        if codigo:
+            print(f"HARNESS VERMELHO: {nome}")
+            return codigo
+    print("HARNESS VERDE")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

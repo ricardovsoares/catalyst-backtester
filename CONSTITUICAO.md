@@ -1,5 +1,5 @@
 # Constituição do projeto catalyst-backtester
-> Status: APROCADA | Data: 2026-12-21 | Aprovação: feito (Ricardo Vieira Soares)
+> Status: APROVADA | Data: 2026-12-21 | Aprovação: feito (Ricardo Vieira Soares)
 > Regras inegociáveis em Discovery e Engineering. Mudanças só por PR aprovado por Ricardo.
 > Base: CATALYST.md seção 15 (Art. I a IX) e docs/c1-decisoes.md (Art. X em diante).
 > Os testes e checagens citados ainda serão criados; até lá, a verificação é manual, na revisão do PR.
