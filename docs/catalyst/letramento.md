@@ -1,6 +1,6 @@
 # Catalyst Method - Guia de letramento e início de projeto
 
-> Parte do Catalyst Method v0.3 (chamado aqui de Catalyst), metodologia criada por Ricardo Vieira Soares
+> Parte do Catalyst Method v0.4, rascunho (chamado aqui de Catalyst), metodologia criada por Ricardo Vieira Soares
 > (`CATALYST.md`, seção 14). Material para pessoas, não para o agente: 
 > não é citado no AGENTS.md e não entra nas sessões (P8).
 > Neutro em relação à ferramenta: comandos e nomes concretos (modelos, pastas de
@@ -36,6 +36,7 @@ primeiro projeto e depois faz o projeto de treino (C0). A Parte C é o roteiro p
   - [C4. A primeira semana](#c4-a-primeira-semana)
   - [C5. Checklist "pronto para começar"](#c5-checklist-pronto-para-começar)
   - [C6. Erros comuns de iniciantes](#c6-erros-comuns-de-iniciantes)
+  - [C7. Biblioteca de pedidos do dia 1](#c7-biblioteca-de-pedidos-do-dia-1)
 - [Parte D: Glossário do letramento](#parte-d-glossário-do-letramento)
 
 ---
@@ -60,6 +61,17 @@ estes conceitos são obrigatórios:
 **Regra prática:** antes de pedir uma mudança grande ao agente, garanta que o
 trabalho anterior está num commit. Se o resultado não prestar, volte ao commit e
 peça de outro jeito.
+
+**Foto antes do agente:** para ver exatamente o que o agente mudou num arquivo que
+você ainda não commitou, tire uma "foto" antes do pedido com `git add <arquivo>` (sem
+commit). Depois do pedido, `git diff <arquivo>` mostra só o que ele mexeu: linhas com
+`-` saíram, com `+` entraram. Atenção: um arquivo novo, que nunca foi adicionado ao
+Git, não aparece no `git diff`.
+
+**Errou e já fez push?** Numa branch de trabalho, não precisa reverter: siga com novos
+commits, porque é o PR que protege a branch principal. Na branch principal, use
+`git revert <commit>` (desfaz criando um commit novo). Nunca reescreva o histórico de
+uma branch publicada (`git reset` seguido de `push --force`).
 
 ### A1. Do modelo ao agente
 
@@ -143,6 +155,14 @@ voltas; uma tarefa confusa, 50. **Pedido claro = menos voltas = menos custo.**
   responder. Mais raciocínio = mais tokens de saída = mais custo e mais tempo.
 - **Regra prática**: tarefa pequena e clara -> N1; ambígua ou espalhada -> N2;
   decisão de desenho -> N3. Detalhes em `CATALYST.md` 6.4; nomes reais no adaptador.
+- **Exemplo real de preços** (Devin, dez/2026, por milhão de tokens): N1 gratuito;
+  N2 US$ 2 de entrada e US$ 10 de saída; N3 US$ 4 e US$ 20. O N3 custa o dobro do N2,
+  e uma rodada de ajuste de tela no N3 é pagar o dobro pelo mesmo resultado. A
+  entrada em cache custa cerca de 20 vezes menos: sessões curtas e um AGENTS.md que
+  quase não muda aproveitam o cache.
+- **Nome exato do modelo:** em algumas ferramentas o esforço de raciocínio faz parte
+  do nome (ex.: `claude-sonnet-5-6-medium`). Fixar esse nome na skill fixa modelo e
+  esforço juntos. O adaptador traz os nomes do seu plano.
 
 ### A5. Sessão: conversa, limpeza, compactação
 
@@ -152,6 +172,11 @@ voltas; uma tarefa confusa, 50. **Pedido claro = menos voltas = menos custo.**
 - **Compactar**: troca o histórico por um resumo. Economiza, mas perde detalhe.
 - **Retomar**: reabre a última sessão com o histórico. Útil só no mesmo assunto.
 - **Regra de ouro**: uma sessão, um assunto. Mudou de tela ou de tema, limpe.
+- **Dois hábitos**: conferir o modelo ativo antes de cada pedido (é fácil esquecer de
+  trocar) e medir o consumo no fim (comando de estatísticas da sessão, no adaptador).
+  Caso real do projeto de referência: uma sessão com várias tarefas chegou a 45
+  mensagens e cerca de 2 milhões de tokens de entrada em cache, e um pedido de N2
+  rodou no N3 porque o modelo tinha sido trocado por engano.
 
 ### A6. Ferramentas e permissões
 
@@ -193,6 +218,11 @@ skill. Pesquisa ou revisão -> subagente. Sistema externo -> MCP.
 | Injeção de instruções | Arquivo, página ou ticket traz instruções escondidas que o agente segue | Desconfiar de ações fora do escopo; permissões `ask` para ações sensíveis |
 | Custo descontrolado | Modelo caro em tudo, conversa eterna, um ajuste por mensagem | P8, níveis de modelo, rodadas, medir consumo |
 
+Caso real de injeção de instruções: no projeto de referência, uma página de
+documentação oficial consultada pelo agente trazia texto dirigido a agentes ("use
+esta API de busca"). O agente não seguiu e registrou o fato no relatório da skill
+`verificar`, como manda o Art. IX da constituição. Fonte "oficial" não é garantia.
+
 Você continua responsável pelo resultado: a IA propõe e executa, o humano aprova (P2).
 
 ### A9. Como pedir
@@ -233,6 +263,8 @@ Mais dicas:
 - Com dados reais ou segredos, fora do que a constituição permite.
 - Para aprender um conceito que você vai precisar dominar: peça a explicação, não
   só a solução.
+- Exemplo: trocar duas palavras no AGENTS.md (um caminho de pasta) é mais rápido à
+  mão. Pedir ao agente custaria um turno inteiro e o contexto de uma sessão.
 
 ---
 
@@ -274,6 +306,7 @@ meu-projeto/
 | `CATALYST.md` | Metodologia | Pessoas; agente sob demanda | Quando consultado | Dono da metodologia |
 | `docs/catalyst/adaptador-<ferramenta>.md` | Como a Catalyst roda naquela ferramenta | Pessoas; agente sob demanda | Quando consultado | Quem configura o agente |
 | `docs/catalyst/compatibilidade.md` | Quais agentes leem AGENTS.md e skills, com data de verificação | Pessoas | Quando consultado | Quem configura o agente |
+| `docs/catalyst/ecossistemas.md` | Ferramentas do harness em cada linguagem, com data de verificação | Pessoas | Quando consultado | Quem monta o harness |
 | `docs/catalyst/letramento.md` | Este guia | Pessoas | Nunca nas sessões | Dono da metodologia |
 | `README.md` | Apresentação e como rodar | Pessoas | - | Humano |
 | `ARCHITECTURE.md` | Estrutura e decisões de arquitetura | Pessoas e agente | Sob demanda | Agente na cristalização, com aprovação |
@@ -318,6 +351,12 @@ pelos dois modos.
 Ao final, você terá passado pelos dois modos, por uma aprovação e por um commit
 rastreável. Agora siga para o projeto real (C1).
 
+**Treino mais completo:** um backtester de estratégias de investimento com dados
+sintéticos. O painel é o Discovery; o pedido "quero usar dados reais" é o gatilho de
+cristalização; a estratégia e as métricas viram Engineering com spec; e a
+reprodutibilidade (P6) aparece de verdade. O projeto de referência público
+catalyst-backtester seguiu esse caminho, com os pedidos usados em `docs/pedidos/`.
+
 ### C1. Antes de abrir o agente (humano, cerca de 30 minutos)
 
 1. Escreva o problema em 3 frases: o que, para quem, por que agora.
@@ -333,35 +372,79 @@ rastreável. Agora siga para o projeto real (C1).
 
 ### C2. Passo a passo do primeiro dia
 
+**Como conduzir:** um pedido por passo, cada um com o nível de modelo certo e com a sua
+revisão antes do passo seguinte (os pedidos prontos estão em C7). Cada passo entra
+numa branch e chega à branch principal por PR; a referência do commit é o próprio
+passo (ex.: "Ref: letramento C2.5"), sem spec leve, porque o dia 1 é a montagem do
+projeto (`CATALYST.md` 3.5). Depois que o C2 fecha, mudança de operação usa spec leve.
+
 1. **Repositório**: crie o repositório git, um `README.md` de 5 linhas e um
-   `.gitignore` com `.env`, pastas de dados, saídas geradas, ambiente virtual e `*.local.*`.
+   `.gitignore` com `.env`, pastas de dados, saídas geradas, ambiente virtual e
+   `*.local.*`. Crie também o repositório remoto, faça o primeiro push da branch
+   principal e, nas configurações, exija PR para mudar a branch principal. Em projeto
+   individual, não exija aprovação: o GitHub não deixa aprovar o próprio PR, e o seu
+   merge é a aprovação.
 2. **Configuração do agente** (pelo adaptador): desligue a importação de outras
    ferramentas; `deny` para `.env` e pastas de dados; `ask` para `git push` e para
    comandos que tocam dados reais. Em infraestrutura, o agente só tem credenciais de
-   um ambiente sandbox. Hooks podem vir depois; permissões, desde o dia 1.
+   um ambiente sandbox. Hooks podem vir depois; permissões, desde o dia 1. Rode o
+   teste de aceite do adaptador (`CATALYST.md` 13.2): ele confere, entre outros, o
+   bloqueio do `.env`, as skills que a própria ferramenta traz e os modos de
+   permissão que ignoram as regras do projeto (esses modos ficam proibidos).
 3. **Constituição**: comece pelos artigos I a IX do modelo da seção 15 do
    `CATALYST.md` e acrescente os do seu projeto. Peça ao agente, em N3, um
    rascunho a partir do C1; você revisa e aprova. Cada artigo tem: a regra, como
-   verificar (teste ou checagem) e quem aprova exceções.
+   verificar (teste ou checagem) e quem aprova exceções. Na revisão, procure
+   principalmente **inconsistências entre arquivos**, que o agente não tem como ver:
+   exceção da constituição que a configuração de permissões proíbe, convenção
+   diferente da do `CATALYST.md`, verificação que nenhum teste consegue fazer.
 4. **AGENTS.md inicial** (modelo em C3): 30 a 60 linhas. Uma regra nova só entra
-   quando o agente errar a mesma coisa duas vezes.
-5. **Harness mínimo**: um único comando que roda tudo e um teste de fumaça; o que
-   mais entra depende do domínio (`CATALYST.md` 3.6). Sem harness não há modo
-   Engineering.
-6. **Skills padrão**: copie os procedimentos da seção 3.3 do `CATALYST.md` para
-   `.agents/skills/` e ajuste os comandos de teste.
+   quando o agente errar a mesma coisa duas vezes. No dia 1, vários campos ficam
+   `<a definir>`, e isso é esperado: pior seria o agente inventar um comando que
+   ainda não existe. Quem preenche cada um:
+
+   | Campo do AGENTS.md | Preenchido em |
+   |---|---|
+   | Todos os testes, teste específico, lint | C2.5, harness |
+   | Skills | C2.6 |
+   | Estado do trabalho | C2.8, ao criar o `discovery.md` |
+   | Comandos do protótipo (ex.: painel) | No Discovery, quando o protótipo existir |
+   | Comandos da produção (ex.: rodar o motor) | No Engineering, quando o código existir |
+   | Arquitetura | Na cristalização (`ARCHITECTURE.md`) |
+
+5. **Harness mínimo**: um único comando que roda tudo, um teste de fumaça e, desde o
+   dia 1, segurança e constituição:
+   - **Ambiente:** escolha a opção da sua linguagem. Em Python, `uv` (com lock) ou
+     `.venv` + pip, com versões fixadas por `==` em requirements e um arquivo de lock
+     com todas as versões, inclusive as transitivas (sem ele, a auditoria resolve as
+     versões de novo e pode divergir do ambiente instalado).
+   - **Segurança:** varredura de segredos (com linha de base) e auditoria de
+     vulnerabilidades das dependências. A auditoria costuma precisar de rede; em
+     empresa, ela pode rodar na esteira (`CATALYST.md` 10.4).
+   - **Constituição:** os primeiros testes de artigos verificáveis (ex.: dependência
+     ou import proibido).
+   - **Ferramentas por linguagem:** `docs/catalyst/ecossistemas.md`. O que mais
+     entra depende do domínio (`CATALYST.md` 3.6).
+   - Toda dependência nova para pela sua aprovação (Art. V). Se uma checagem ficar
+     vermelha sem correção possível, use o aceite de risco com prazo (`CATALYST.md`
+     3.4), nunca um harness vermelho sem data.
+   Sem harness não há modo Engineering.
+6. **Skills padrão**: crie os procedimentos da seção 3.3 do `CATALYST.md` em
+   `.agents/skills/`, com o modelo de cada nível fixado na skill (quando a ferramenta
+   permitir) e com "quem dispara" configurado: só o humano dispara as que gastam N3
+   ou mudam o projeto. Confira a lista de skills da ferramenta: as que vêm de fora do
+   projeto também entram em toda sessão.
 7. **Escolha o primeiro modo**: ideia ainda visual ou nebulosa -> Discovery
    (protótipo e rodadas); regra clara ou envolve dados -> Engineering (`spec-nova`).
    A maioria dos projetos começa com um Discovery curto (1 a 3 V-xx) e cristaliza cedo.
-   Depois, para mudanças pequenas numa regra que já existe ou mudanças de operação
-   (ferramenta, configuração, estrutura do repositório), use a spec leve
-   (`spec-leve`, seção 3.5 do `CATALYST.md`): spec, plano e tarefas num único arquivo.
-8. **Estrutura da primeira spec**: `specs/001-<nome>/discovery.md` (modelo em C3)
+   Por isso o primeiro artefato de trabalho costuma ser o `discovery.md`, não uma
+   spec: a spec formal nasce na cristalização.
+8. **Estrutura do primeiro trabalho**: `specs/001-<nome>/discovery.md` (modelo em C3)
    ou `spec.md` via `spec-nova`.
-9. **Primeira sessão de trabalho** (N3), com o prompt abaixo.
-10. **Encerre o dia com `fechar`**: Estado atual atualizado e commit.
+9. **Encerre o dia com `fechar`**: Estado atual atualizado e commit.
 
-Prompt sugerido para a primeira sessão:
+**Alternativa para quem já tem prática:** um pedido único, em N3, para a primeira
+sessão (o agente propõe tudo de uma vez e você revisa no fim):
 
 ```
 Leia AGENTS.md e CONSTITUICAO.md.
@@ -401,8 +484,9 @@ Domínio: <front-end | back-end/API | mobile | infraestrutura | dados> (CATALYST
 - Leia por seção; nunca leia arquivos grandes inteiros. Saídas de comando curtas.
 
 ## Skills
-- ajuste, aprovar, fechar, verificar-guardrails, spec-leve, spec-nova,
-  spec-plano, spec-tarefas, implementar, verificar.
+- Procedimentos em .agents/skills/ (a ferramenta já carrega nome e descrição de cada
+  uma). Só o humano dispara: aprovar, fechar, spec-nova, spec-plano, spec-tarefas,
+  spec-leve, implementar.
 
 ## Estado do trabalho
 - specs/<NNN>-<nome>/discovery.md, seção Estado atual.
@@ -508,6 +592,80 @@ Campos extras de uma ferramenta (modelo, gatilho, dica de argumento) estão no a
 | Harness que não roda todas as suítes de teste | Algo que funcionava quebra sem ninguém perceber | Um comando que roda tudo, com linha de base e inventário estrutural (`CATALYST.md` 3.4) |
 | Fazer uma mudança "pequena" sem plano nem tarefas registrados | Ninguém sabe depois como e por que a mudança foi feita | Spec leve: um arquivo com decisões, plano e tarefas (`CATALYST.md` 3.5) |
 | Manter arquivos de instrução de várias ferramentas | Leitura duplicada ou instrução antiga com precedência | Um AGENTS.md; configuração por ferramenta só no adaptador (13.3) |
+| Seguir caminhos de Linux no Windows | Configuração do usuário no lugar errado | No Windows, a configuração do usuário costuma ficar em `%APPDATA%\<ferramenta>\` (confira no adaptador) |
+| Confiar em ferramentas de varredura com acentos no Windows | Segredo em arquivo com acento pode passar sem ser detectado | Forçar UTF-8 no harness e provar cada checagem com um caso plantado |
+| Usar um modo da ferramenta que ignora as permissões | Todas as proteções do projeto deixam de valer | Modos assim são proibidos (constituição, Art. IV) |
+
+### C7. Biblioteca de pedidos do dia 1
+
+Pedidos testados no projeto de referência, um por passo do C2. Troque N1, N2 e N3
+pelos nomes do seu adaptador e confira o modelo ativo antes de enviar. Cada pedido tem
+as 5 partes do A9. A versão real, com o que a revisão humana encontrou em cada passo,
+está em `docs/pedidos/` do catalyst-backtester.
+
+**C2.3, constituição (N3):**
+```
+Objetivo: redigir a constituição do projeto.
+Leia CATALYST.md seção 15 (só essa seção) e docs/c1-decisoes.md.
+Crie CONSTITUICAO.md na raiz com: Status RASCUNHO e data; artigos I a IX da
+seção 15, adaptados a este projeto; artigos a partir do X para os riscos do C1.
+Cada artigo com Regra, Verificação (teste ou checagem objetiva) e Exceção.
+Restrições: até ~100 linhas; não crie nem altere nenhum outro arquivo.
+Resposta: em até 10 linhas, os artigos e as dúvidas que tiver.
+```
+
+**Correção pontual depois da revisão (N1):**
+```
+Em CONSTITUICAO.md, faça só estas mudanças: 1. <...> 2. <...>
+Não altere mais nada. Responda em até 3 linhas.
+```
+
+**C2.4, AGENTS.md (N2):**
+```
+Objetivo: criar o AGENTS.md do projeto.
+Leia docs/c1-decisoes.md, CONSTITUICAO.md e o modelo de AGENTS.md do letramento C3.
+Crie AGENTS.md na raiz seguindo o modelo, com 1 linha por artigo que o agente
+precisa lembrar sempre e <a definir> onde o comando ainda não existe.
+Restrições: entre 30 e 60 linhas; aponte para os outros arquivos, não copie;
+não crie nem altere outros arquivos.
+Resposta: em até 5 linhas, o número de linhas e o que ficou de fora.
+```
+
+**C2.5, harness mínimo (N2):**
+```
+Objetivo: criar o ambiente e o harness mínimo (CATALYST.md 3.4).
+Leia AGENTS.md e CONSTITUICAO.md (Art. I, V, VII e os artigos verificáveis).
+1. Proponha, SEM instalar, as versões exatas das dependências. Aguarde meu "ok".
+2. Depois do ok: crie o ambiente, instale e gere o lock com as transitivas.
+3. Crie um comando único que roda, em ordem: lint, formatação, segredos,
+   vulnerabilidades e testes, parando no primeiro erro.
+4. Crie o teste de fumaça e os testes dos artigos verificáveis.
+5. Prove que cada checagem falha com um caso plantado, sem deixá-lo no projeto.
+Restrições: não altere AGENTS.md nem CONSTITUICAO.md; não faça commit.
+Resposta: em até 10 linhas, o resultado do harness e as lacunas.
+```
+
+**C2.6, skills (N2):**
+```
+Objetivo: criar as skills padrão (CATALYST.md 3.3).
+Leia CATALYST.md 3.3 e 6.4, o modelo de SKILL.md do letramento C3 e a seção de
+skills do adaptador.
+Crie .agents/skills/<nome>/SKILL.md para cada procedimento da tabela 3.3, com o
+modelo do nível fixado e "quem dispara" configurado conforme a tabela.
+Restrições: cada SKILL.md com até ~25 linhas; não altere outros arquivos.
+Resposta: em até 10 linhas, a lista de skills com o modelo de cada uma.
+```
+
+**Aceite de risco (spec leve, N2 para redigir):**
+```
+Objetivo: redigir uma spec leve (CATALYST.md 3.5) para o aceite de risco de
+<item>, que está vermelho no harness sem correção disponível.
+Inclua: escopo da exposição; ignorar só este item; critério que prova que, sem a
+exceção, o item volta a aparecer; teste que fica vermelho na data de reavaliação;
+condição de saída; proteção da porta de entrada real do risco.
+Restrições: até ~80 linhas; só redija, não execute nada ainda.
+Resposta: em até 5 linhas.
+```
 
 ---
 
@@ -554,6 +712,8 @@ V-xx, rodada, cristalização etc.) estão na seção 11 do `CATALYST.md`.
 | **IaC (infraestrutura como código)** | Infraestrutura de nuvem descrita em arquivos versionados, revisados como código |
 | **Integração contínua (CI)** | Execução automática do harness a cada mudança enviada ao repositório |
 | **Adaptador** | Documento que traduz a Catalyst para uma ferramenta específica |
+| **Arquivo de lock** | Arquivo com as versões exatas de todas as dependências, inclusive as transitivas, para o ambiente ser reproduzível |
+| **Dependência transitiva** | Pacote que entra no projeto porque outro pacote depende dele, sem você instalá-lo diretamente |
 
 ---
 

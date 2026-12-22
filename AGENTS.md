@@ -38,8 +38,7 @@ Domínio: dados e ML (motor e métricas) + front-end (painel), Python (CATALYST.
 - Leia por seção; nunca leia arquivos grandes inteiros. Saídas de comando curtas.
 
 ## Skills
-- Previstas, ainda não instaladas no projeto: ajuste, aprovar, fechar, verificar-guardrails,
-  spec-leve, spec-nova, spec-plano, spec-tarefas, implementar, verificar.
+- Procedimentos em .agents/skills/ (devin skills list). Só o humano dispara: aprovar, fechar, spec-nova, spec-plano, spec-tarefas, spec-leve, implementar.
 
 ## Estado do trabalho
 - specs/001-backtester/discovery.md, seção Estado atual.

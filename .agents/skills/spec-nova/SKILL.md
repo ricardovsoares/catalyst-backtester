@@ -1,0 +1,21 @@
+---
+name: spec-nova
+description: Redige a spec (O QUE e POR QUE) de uma cristalização ou regra nova, para
+  aprovação humana. Use no Gate de Cristalização ou quando surgir regra de negócio nova.
+argument-hint: "<tema ou V-xx>"
+model: claude-opus-5-6-medium
+triggers: [user]
+---
+1. Reúna a origem: V-xx aprovados em `specs/001-backtester/discovery.md`,
+   `docs/c1-decisoes.md` e o pedido do humano. Leia só as seções necessárias.
+2. Leia os artigos de `CONSTITUICAO.md` que o tema toca.
+3. Redija a spec na pasta da funcionalidade em `specs/`: problema e porquê, escopo
+   e fora de escopo, regras numeradas, critérios de aceite testáveis,
+   dados usados, riscos e artigos aplicáveis.
+4. Marque o que não souber como "[A DEFINIR]"; não invente regra.
+5. Pare e peça aprovação. Responda em até 10 linhas: arquivo, regras
+   principais, dúvidas em aberto.
+
+Não faz:
+- Não escreve código nem decide o COMO (isso é de `spec-plano`).
+- Não marca a própria spec como aprovada: só humanos aprovam.
