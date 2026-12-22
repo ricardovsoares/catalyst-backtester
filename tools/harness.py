@@ -36,12 +36,15 @@ def passos():
     )
     yield (
         "vulnerabilidades",
+        # aceite de risco registrado em specs/ops/aceite-cve-pillow (vence 2027-01-22):
+        # sem versao corrigida do Pillow no PyPI; D4 e D5 fecham as portas da exploracao
         [
             "pip_audit",
             "--strict",
             "--progress-spinner=off",
-            "--requirement=requirements.txt",
-            "--requirement=requirements-dev.txt",
+            "--ignore-vuln",
+            "CVE-2026-137940",
+            "--requirement=requirements-lock.txt",
         ],
     )
     yield "pytest", ["pytest"]
