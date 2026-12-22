@@ -1,78 +1,60 @@
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/catalyst-logo-escuro.png">
-    <img src="assets/catalyst-logo-claro.png" width="440" alt="Catalyst Method">
-  </picture>
-</p>
+# Catalyst Backtester
 
-<p align="center">
-  <a href="https://doi.org/10.5281/zenodo.25498374"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.25498374.svg" alt="DOI 10.5281/zenodo.25498374"></a>
-  <a href="https://creativecommons.org/licenses/by/4.0/deed.pt-br"><img src="https://img.shields.io/badge/licen%C3%A7a-CC%20BY%204.0-lightgrey.svg" alt="Licença CC BY 4.0"></a>
-</p>
+Backtester de estratégias de investimento com ações dos EUA sobre dados históricos
+diários: mostra, de forma reproduzível, quanto uma estratégia teria rendido e com qual
+risco no caminho.
 
-<p align="center">
-  Desenvolvimento de software assistido por agentes de IA, com velocidade e governança.<br>
-  Para quem está começando com agentes e para times que querem adotá-los com segurança.
-</p>
+> **Simulação, não recomendação.** Este projeto só simula estratégias sobre dados
+> históricos. Não se conecta a corretora, não envia ordens e não é recomendação de
+> investimento. Resultado passado não garante resultado futuro.
 
----
+## Projeto de referência do Catalyst Method
 
-## O problema
+Este repositório é o exemplo público de uso do
+[Catalyst Method](https://github.com/ricardovsoares/catalyst-method), metodologia de
+desenvolvimento assistido por agentes de IA com governança. Ele foi construído do zero
+seguindo o roteiro de iniciantes da metodologia, com o Devin CLI como agente, e
+documenta como cada passo foi feito:
 
-Com agentes de IA, o código sai em minutos. Sem método, sai também sem rastreabilidade,
-sem testes confiáveis e com custo que ninguém mede. O Catalyst Method organiza esse
-trabalho sem tirar a velocidade.
-
-## Como funciona, em 3 passos
-
-1. **Discovery:** você explora rápido com o agente (protótipos, rodadas de ajustes),
-   registrando cada decisão e sem tocar em produção.
-2. **Cristalização:** quando a ideia fica séria (dados reais, produção, regra de
-   negócio), você para e escreve uma spec.
-3. **Engineering:** com a spec aprovada, o agente escreve primeiro o teste e depois o
-   código. Nada entra sem o harness verde e sem você entender o que aprovou.
-
-Vale para front-end, back-end e API, mobile, infraestrutura em nuvem e dados, com
-qualquer agente (Claude Code, Codex, Cursor, GitHub Copilot, Devin, Grok CLI e outros).
-
-## Por onde começar
-
-| Se você... | Leia |
+| Para ver | Onde |
 |---|---|
-| Nunca trabalhou com agentes de IA | [Guia de letramento](docs/catalyst/letramento.md), começando pela Parte A e pelo projeto de treino (C0) |
-| Quer entender a metodologia completa | [CATALYST.md](CATALYST.md) |
-| Usa outra linguagem que não Python | [Harness por ecossistema](docs/catalyst/ecossistemas.md) |
-| Vai configurar um agente específico | [CATALYST.md, seção 13](CATALYST.md#13-adaptadores-por-agente) e a [tabela de compatibilidade](docs/catalyst/compatibilidade.md) |
+| Decisões iniciais (problema, dados, riscos, níveis de modelo) | [`docs/c1-decisoes.md`](docs/c1-decisoes.md) |
+| Regras inegociáveis do projeto | [`CONSTITUICAO.md`](CONSTITUICAO.md) |
+| Regras que o agente lê em toda sessão | [`AGENTS.md`](AGENTS.md) |
+| Os pedidos enviados ao agente em cada passo | [`docs/pedidos/`](docs/pedidos/) |
+| Um aceite de risco com prazo (vulnerabilidade sem correção) | [`specs/ops/aceite-cve-pillow/spec.md`](specs/ops/aceite-cve-pillow/spec.md) |
+| Como a metodologia roda no Devin CLI | [`docs/catalyst/adaptador-devin.md`](docs/catalyst/adaptador-devin.md) |
+| A trilha de auditoria (cada mudança por PR, com referência) | Histórico de commits e PRs |
 
-## Estrutura deste repositório
+Versão do método em uso: `CATALYST.md` v0.4 (rascunho).
 
+## Situação
+
+- [x] Dia 1 (letramento C2): constituição, AGENTS.md, adaptador, harness com
+  segurança e skills padrão
+- [ ] Discovery do painel com dados sintéticos
+- [ ] Cristalização e Engineering: dados reais, estratégia e métricas
+
+## Como rodar o harness
+
+Requer Python e Git. Com o ambiente virtual ativado:
+
+```bash
+python -m venv .venv
+# Windows (PowerShell): .venv\Scripts\Activate.ps1
+# Linux e macOS:        source .venv/bin/activate
+pip install -r requirements-dev.txt
+python tools/harness.py
 ```
-CATALYST.md                        a metodologia
-docs/catalyst/letramento.md        guia para iniciantes
-docs/catalyst/compatibilidade.md   quais agentes leem AGENTS.md e skills
-docs/catalyst/ecossistemas.md      ferramentas do harness por linguagem
-docs/catalyst/adaptador-devin.md   exemplo de adaptador (Devin CLI)
-assets/                            logo (claro e escuro) e símbolo
-```
 
-## Contribuindo
-
-Sugestões e correções são bem-vindas: abra uma *issue* ou um *pull request*.
-Atualizações da tabela de compatibilidade são as contribuições mais úteis, porque as
-ferramentas mudam rápido.
-
-## Como citar
-
-Use o botão **"Cite this repository"** do GitHub (gerado a partir do arquivo
-`CITATION.cff`) ou:
-
-> Soares, Ricardo Vieira. *Catalyst Method: desenvolvimento assistido por IA com
-> governança*. Versão 0.3, 2026. DOI: [10.5281/zenodo.25498374](https://doi.org/10.5281/zenodo.25498374).
+O harness roda, em ordem, lint, formatação, varredura de segredos, auditoria de
+vulnerabilidades (precisa de internet) e testes, e para no primeiro erro. O arquivo
+`requirements-lock.txt` foi gerado no Windows e pode divergir em outros sistemas
+(limitação registrada na spec do aceite de risco).
 
 ## Licença
 
-[Creative Commons Atribuição 4.0 Internacional (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/deed.pt-br).
-Você pode copiar, distribuir e adaptar este material para qualquer fim, desde que dê o
-crédito ao autor, inclua o link da licença e indique se fez alterações.
-
-© 2026 Ricardo Vieira Soares.
+- Código: [MIT](LICENSE).
+- Metodologia (`CATALYST.md` e `docs/catalyst/`): Catalyst Method © 2026 Ricardo
+  Vieira Soares, sob
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.pt-br).
