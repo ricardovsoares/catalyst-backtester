@@ -3,8 +3,8 @@
 ## Estado atual (<= 15 linhas; atualizado pela skill fechar)
 - Última sessão: 2026-12-22 - Discovery iniciado; nenhuma rodada realizada.
 - Timebox: até 3 V-xx.
-- Em andamento: nenhum; V-01 aguarda decisão humana.
-- Pendências: aceitar ou ajustar a proposta do V-01.
+- Em andamento: V-01 (escopo aceito por Ricardo em 2026-12-22)
+- Pendências: primeira rodada do V-01 (R-01).
 
 ## Decisões V-xx
 | V-xx | Tema | Status | Testes |
