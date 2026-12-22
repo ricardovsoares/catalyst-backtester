@@ -29,8 +29,10 @@ Domínio: dados e ML (motor e métricas) + front-end (painel), Python (CATALYST.
 - Commits com agente levam a linha `Assistido-por: <agente>`.
 
 ## Comandos
-- Todos os testes: <a definir>. Teste específico: <a definir>.
-- Lint e formatação: <a definir>. Rodar backtest: <a definir>. Painel: <a definir>.
+- Todos os testes (harness completo): python tools/harness.py
+- Teste específico: python -m pytest tests/<arquivo>.py::<nome_do_teste>
+- Lint: ruff check . | Formatação: ruff format .
+- Rodar backtest: <a definir>. Painel: <a definir>.
 
 ## Economia de contexto
 - Leia por seção; nunca leia arquivos grandes inteiros. Saídas de comando curtas.
@@ -40,7 +42,7 @@ Domínio: dados e ML (motor e métricas) + front-end (painel), Python (CATALYST.
   spec-leve, spec-nova, spec-plano, spec-tarefas, implementar, verificar.
 
 ## Estado do trabalho
-- specs/<a definir>/discovery.md, seção Estado atual.
+- specs/001-backtester/discovery.md, seção Estado atual.
 
 ## Agente em uso
 - docs/catalyst/adaptador-devin.md
