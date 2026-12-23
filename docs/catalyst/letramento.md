@@ -36,7 +36,7 @@ primeiro projeto e depois faz o projeto de treino (C0). A Parte C é o roteiro p
   - [C4. A primeira semana](#c4-a-primeira-semana)
   - [C5. Checklist "pronto para começar"](#c5-checklist-pronto-para-começar)
   - [C6. Erros comuns de iniciantes](#c6-erros-comuns-de-iniciantes)
-  - [C7. Biblioteca de pedidos do dia 1](#c7-biblioteca-de-pedidos-do-dia-1)
+  - [C7. Biblioteca de pedidos](#c7-biblioteca-de-pedidos)
 - [Parte D: Glossário do letramento](#parte-d-glossário-do-letramento)
 
 ---
@@ -244,7 +244,7 @@ Mais dicas:
 - Tarefa grande: peça o plano antes ("proponha em até 15 linhas, sem editar").
 - Mudança pequena numa regra ou mudança de operação: peça uma spec leve antes de
   qualquer código (o agente redige; você aprova; só então ele executa).
-- Feedback de tela: no formato "Atual -> Esperado", agrupado em rodada.
+- Feedback de tela: no formato curto `atual -> esperado`, um item por linha, agrupado em rodada.
 - Erro: cole só a mensagem relevante, não o log inteiro.
 - O agente errou duas vezes a mesma coisa: pare. Reformule ou suba o nível do
   modelo só para aquele item. Insistir no mesmo pedido gera um laço caro.
@@ -341,7 +341,7 @@ pelos dois modos.
 2. **Adaptador (5 min):** se já existe adaptador para a sua ferramenta, copie; se
    não, use as configurações padrão e anote o que faltou.
 3. **Primeira rodada de Discovery (10 min):** peça um protótipo em `prototipo/`.
-   Revise, junte de 3 a 10 itens no formato "Atual -> Esperado" e envie numa única
+   Revise, junte de 3 a 10 itens no formato `atual -> esperado` e envie numa única
    mensagem. Confira o Log de rodadas.
 4. **Primeira spec leve (10 min):** escolha uma regra pequena (ex.: "tarefa sem
    título é rejeitada"). Peça a spec leve, leia, aprove só se entender (P10), deixe
@@ -441,7 +441,10 @@ projeto (`CATALYST.md` 3.5). Depois que o C2 fecha, mudança de operação usa s
    spec: a spec formal nasce na cristalização.
 8. **Estrutura do primeiro trabalho**: `specs/001-<nome>/discovery.md` (modelo em C3)
    ou `spec.md` via `spec-nova`.
-9. **Encerre o dia com `fechar`**: Estado atual atualizado e commit.
+9. **Encerre o dia com `fechar`, e só depois grave:** `fechar` -> `git diff` ->
+   commit -> push. Se aprovou um V-xx, a ordem é `aprovar` -> `fechar` -> commit.
+   Commits no meio da sessão servem de ponto de salvamento; o último vem sempre
+   depois do `fechar` (`CATALYST.md` 3.3).
 
 **Alternativa para quem já tem prática:** um pedido único, em N3, para a primeira
 sessão (o agente propõe tudo de uma vez e você revisa no fim):
@@ -476,6 +479,7 @@ Domínio: <front-end | back-end/API | mobile | infraestrutura | dados> (CATALYST
 - Mexe em regra de negócio, dado ou código de produção? Engineering: spec antes
   (mudança pequena ou de operação: spec leve, CATALYST.md 3.5).
 - Senão, Discovery em rodadas: código + teste + 1 linha no Log de rodadas.
+- Commit e push: <do humano | do agente>. Do humano: as skills propõem a mensagem e param.
 
 ## Comandos
 - Todos os testes: <comando>. Teste específico: <comando>.
@@ -520,10 +524,14 @@ Exceção: <quando é aprovada por quem, ou "nenhuma">.
 
 ## Estado atual (<= 15 linhas; atualizado pela skill fechar)
 - Última sessão: <data> - <resumo>
-- Em andamento: V-xx <tema>
+- Em andamento: V-xx <tema> (ou nenhum)
 - Pendências: <lista curta>
+- Próximo passo: <1 linha>
 
 ## Decisões V-xx
+<!-- Status: PROPOSTO -> EM ANDAMENTO (escopo aceito) -> APROVADO (skill aprovar)
+     ou DESCARTADO. Um EM ANDAMENTO por vez. Tema sem artigos da constituição.
+     Testes começa vazia. -->
 | V-xx | Tema | Status | Testes |
 |---|---|---|---|
 
@@ -537,16 +545,24 @@ Exceção: <quando é aprovada por quem, ou "nenhuma">.
 ```
 ---
 name: ajuste
-description: Aplica uma rodada de feedback de Discovery (itens "Atual -> Esperado")
+description: Aplica uma rodada de feedback de Discovery (itens "atual -> esperado")
   com teste de regressão e 1 linha de log por item. Use quando o usuário enviar
   uma rodada de ajustes de tela.
 ---
+Entrada: um item por linha, `atual -> esperado`.
+Antes de editar, leia o discovery.md: o V-xx da rodada é o único EM ANDAMENTO (se
+não houver exatamente um, pare e pergunte); o número da rodada vem do Log.
+
+Regras fixas da rodada: mude só o V-xx em andamento; dependência nova, pare e
+pergunte; teste existente alterado vai para o Log e é avisado; acréscimo não pedido
+só se exigido pela constituição, e sempre declarado.
+
 1. Classifique cada item: cosmético, comportamento ou regra/dado.
    Regra/dado: pare esse item e sinalize "Engineering".
 2. Localize por busca e leia só a faixa necessária.
 3. Edite. Crie teste de regressão para cada item de comportamento.
 4. Rode o teste específico; no fim, a suíte da área uma vez.
-5. Registre 1 linha por item no Log de rodadas. Não commite.
+5. Registre 1 linha por item no Log de rodadas. Não grave (commit).
 6. Responda em até 10 linhas: item -> feito/pendente, arquivos, testes, dúvidas.
 ```
 
@@ -566,7 +582,7 @@ Campos extras de uma ferramenta (modelo, gatilho, dica de argumento) estão no a
 - [ ] Problema, dados sensíveis, "pronto" e riscos escritos (C1)
 - [ ] Agente escolhido, adaptador lido, níveis N1-N3 definidos
 - [ ] Repositório com `.gitignore` cobrindo segredos, dados e `*.local.*`
-- [ ] Permissões: `deny` para segredos e dados reais; `ask` para push
+- [ ] Permissões: `deny` para segredos e dados reais; commit e push em `ask` (agente grava) ou `deny` (humano grava)
 - [ ] Constituição aprovada
 - [ ] AGENTS.md com 30 a 60 linhas
 - [ ] Harness mínimo rodando com um comando
@@ -595,10 +611,15 @@ Campos extras de uma ferramenta (modelo, gatilho, dica de argumento) estão no a
 | Seguir caminhos de Linux no Windows | Configuração do usuário no lugar errado | No Windows, a configuração do usuário costuma ficar em `%APPDATA%\<ferramenta>\` (confira no adaptador) |
 | Confiar em ferramentas de varredura com acentos no Windows | Segredo em arquivo com acento pode passar sem ser detectado | Forçar UTF-8 no harness e provar cada checagem com um caso plantado |
 | Usar um modo da ferramenta que ignora as permissões | Todas as proteções do projeto deixam de valer | Modos assim são proibidos (constituição, Art. IV) |
+| Negar só `rm` para impedir o agente de apagar | No Windows, `del`, `erase`, `rd`, `rmdir` e `Remove-Item` continuam livres | Negue todos e prove com sonda num alvo inexistente, em sessão nova |
+| Marcar o V-xx APROVADO ao aceitar o escopo | Aprovação do resultado vira formalidade | EM ANDAMENTO no início; APROVADO só pela skill `aprovar`, no fim |
+| Pedir o protótipo do V-xx "já preparado" para os próximos | Escopo cresce sem ninguém decidir | Escopo negativo no pedido: os PROPOSTOS não entram |
+| Integrar o PR com o registro da spec ou o Estado atual desatualizado | A trilha de auditoria conta uma história falsa | `fechar` (ou a seção 7) por último; checklist do PR todo marcado |
 
-### C7. Biblioteca de pedidos do dia 1
+### C7. Biblioteca de pedidos
 
-Pedidos testados no projeto de referência, um por passo do C2. Troque N1, N2 e N3
+Pedidos testados no projeto de referência: um por passo do C2 e, no fim, os do
+Discovery e da spec leve de operação. Troque N1, N2 e N3
 pelos nomes do seu adaptador e confira o modelo ativo antes de enviar. Cada pedido tem
 as 5 partes do A9. A versão real, com o que a revisão humana encontrou em cada passo,
 está em `docs/pedidos/` do catalyst-backtester.
@@ -666,6 +687,64 @@ condição de saída; proteção da porta de entrada real do risco.
 Restrições: até ~80 linhas; só redija, não execute nada ainda.
 Resposta: em até 5 linhas.
 ```
+
+**Discovery: primeiro protótipo de um V-xx (N2, em duas etapas):**
+```
+Objetivo: criar o protótipo inicial do V-xx (Discovery; CATALYST.md 3.1).
+Escopo: SÓ o V-xx, que está EM ANDAMENTO no discovery.md. Os PROPOSTOS
+não entram, nem ficam "preparados" (<o que seria deles>).
+Leia AGENTS.md, a linha do V-xx no discovery.md e os artigos da
+constituição que tocam a tela e os dados.
+O que o protótipo faz (decidido): <números e regras que você decidiu>.
+Lógica separada da tela.
+Passo 1, plano: antes de escrever código, proponha em até 10 linhas os
+arquivos, a abordagem e os testes. Aguarde meu "ok".
+Passo 2, depois do ok: testes antes da lógica, depois o código, o harness
+e 1 linha no Log de rodadas (R-00, V-xx, "protótipo inicial", arquivos).
+Restrições: nada no código de produção; nenhuma dependência nova; no
+discovery.md, só a linha do Log; não faça commit.
+Resposta do passo 2: em até 10 linhas, arquivos, harness e o comando
+para abrir o protótipo.
+```
+Leia o plano com cuidado: é ali que aparecem as ambiguidades (no projeto de
+referência, a definição de drawdown estava errada no plano e foi corrigida com um
+caso de teste calculado à mão).
+
+**Discovery: rodada (N1, pela skill):**
+```
+/ajuste
+1. <atual> -> <esperado>
+2. <atual> -> <esperado>
+```
+Escreva o atual como você o vê na tela e os nomes exatamente como aparecem. Não
+precisa dizer o V-xx nem repetir as regras: a skill cuida disso.
+
+**Discovery: aceitar o resultado (pela skill) e fechar:**
+```
+/aprovar V-xx
+```
+Depois `/fechar`, confira no `git diff` se o Estado atual e a tabela Decisões V-xx
+dizem a mesma coisa, e só então grave.
+
+**Abrir o próximo V-xx (humano):** na tabela, mude o próximo de PROPOSTO para EM
+ANDAMENTO, numa branch nova a partir da principal atualizada, e mande o pedido do
+primeiro protótipo dele.
+
+**Spec leve de operação (pela skill, N2 para redigir):**
+```
+/spec-leve
+Mudança de operação "<nome>", em specs/ops/<nome>/spec.md.
+Decisões:
+- D1: <...>
+- D2: <...>
+Leia antes: <só as seções e arquivos que a mudança toca>.
+Restrições: até ~60 linhas. Resposta: em até 5 linhas.
+```
+A skill já confere a branch, lê a 3.5, confere os limites, redige com Status RASCUNHO
+e para. Você aprova à mão (Status APROVADA, nome e data) e depois pede, na mesma
+sessão: "Spec leve <arquivo> aprovada. Execute; não faça commit nem push."
+Se a mudança mexe em permissão, prove o bloqueio numa sessão nova, com sondas em
+alvos inexistentes, antes de marcar a spec como CONCLUÍDA.
 
 ---
 

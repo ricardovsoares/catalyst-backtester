@@ -25,7 +25,7 @@ Domínio: dados e ML (motor e métricas) + front-end (painel), Python (CATALYST.
 - Neste projeto, commit e push são do humano: o agente só propõe a mensagem.
 
 ## Como trabalhamos (CATALYST.md; leia só a seção necessária)
-- Versão do método: CATALYST.md v0.4 (rascunho, commit 6a236ad do catalyst-method).
+- Versão do método: CATALYST.md v0.4 (rascunho, commit e731a49 do catalyst-method).
 - Mexe em regra de negócio, dado ou código de produção? Engineering: spec antes
   (mudança pequena ou de operação: spec leve, seção 3.5).
 - Senão, Discovery em rodadas: código + teste + 1 linha no Log de rodadas.

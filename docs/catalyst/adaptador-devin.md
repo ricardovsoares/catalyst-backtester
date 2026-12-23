@@ -41,6 +41,10 @@
   --help`: bloqueado nas duas formas.
 - Modos que ignoram as regras do projeto: `dangerous` (testado em 2026-12-22: o
   comando bloqueado rodou). Proibido no projeto (constituição, Art. IV).
+- Apagar no Windows: `deny` de `Exec(rm)`, `Exec(del)`, `Exec(erase)`, `Exec(rd)`,
+  `Exec(rmdir)` e `Exec(Remove-Item)`. Commit e push do humano: `deny` de
+  `Exec(git commit)` e `Exec(git push)`. Testado em 2026-12-23 com sondas em alvos
+  inexistentes numa sessão nova: os 7 bloqueados.
 - Hooks em `.devin/hooks.v1.json` (formato compatível com Claude Code).
   Pré-hook bloqueia a ação saindo com código 2. Conferir na sessão: `/hooks`.
 - VERIFICAR: nome exato do evento de fim de turno para o portão de testes.
@@ -90,6 +94,9 @@ Exemplo do plano usado no projeto de referência (dez/2026). Confira o seu plano
 - Skill como subagente ignora `allowed-tools`: restringir pelo perfil (`agent:`).
 - Denies do projeto não valem no modo `dangerous`; deny por prefixo não pega
   contorno deliberado (`cmd /c`, comandos encadeados): só hook fecharia.
-- Configuração não recarrega sozinha: vale em sessão nova.
+- Configuração não recarrega sozinha: vale em sessão nova (sair e abrir de novo;
+  `/clear` não basta). Na sessão em que o deny foi criado, ele não bloqueia.
+- Windows: negar `rm` não impede apagar; `del`, `erase`, `rd`, `rmdir` e
+  `Remove-Item` precisam de deny próprio.
 - Windows: configuração do usuário em `%APPDATA%\devin\`, não em `~/.config/devin/`.
 - Windows: ferramentas de varredura podem falhar com acentos; force UTF-8 no harness.

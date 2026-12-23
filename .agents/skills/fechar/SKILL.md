@@ -9,7 +9,8 @@ triggers: [user]
    principal (`main`), pare e avise.
 2. Veja o que mudou na sessão: `git status` e `git diff --stat`.
 3. Atualize a seção Estado atual de `specs/001-backtester/discovery.md`
-   (até 15 linhas): feito, em andamento, próximo passo.
+   (até 15 linhas): feito, em andamento, próximo passo. Descreva o estado depois do
+   commit proposto no passo 7: não liste o commit da própria sessão como pendência.
 4. Se houver tasks da spec em curso, marque só as realmente concluídas.
 5. Rode `python tools/harness.py`. Vermelho: relate a falha e registre-a como
    pendência.
