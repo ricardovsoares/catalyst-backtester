@@ -16,3 +16,9 @@
 ## Log de rodadas (append-only)
 | Data | Rodada | V-xx | Mudança (1 linha) | Arquivos |
 |---|---|---|---|---|
+| 2026-12-23 | R-00 | V-01 | protótipo inicial | `prototipo/__init__.py`, `prototipo/motor.py`, `prototipo/painel.py`, `.streamlit/config.toml`, `tests/prototipo/test_motor.py`, `tests/prototipo/test_painel.py` |
+| 2026-12-23 | R-01 | V-01 | fundo #E8FFFF em tema claro | `.streamlit/config.toml`, `tests/prototipo/test_painel.py` |
+| 2026-12-23 | R-01 | V-01 | barra de título em cor harmonizada (#0F5E66) | `prototipo/painel.py`, `tests/prototipo/test_painel.py` |
+| 2026-12-23 | R-01 | V-01 | retorno total e drawdown máximo em quadros com texto centralizado | `prototipo/painel.py`, `tests/prototipo/test_painel.py` |
+| 2026-12-23 | R-01 | V-01 | linha vertical no gráfico com data e valor da carteira; `st.line_chart` trocado por `st.echarts_chart` (do próprio streamlit); teste existente alterado: inventário da tela (tipo do gráfico) | `prototipo/painel.py`, `tests/prototipo/test_painel.py` |
+| 2026-12-23 | R-01 | V-01 | aviso "Simulação, não recomendação" com ícone na barra de título e também dentro do gráfico (Art. XIV: tela cheia e PNG baixado); testes existentes alterados: texto do aviso e inventário da tela (warning -> markdown) | `prototipo/painel.py`, `tests/prototipo/test_painel.py` |
