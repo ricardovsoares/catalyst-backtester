@@ -13,8 +13,6 @@
       "Exec(pytest)"
     ],
     "ask": [
-      "Exec(git push)",
-      "Exec(git commit)",
       "Exec(pip)",
       "Exec(uv)"
     ],
@@ -23,6 +21,13 @@
       "Read(**/.env)",
       "Read(**/.env.*)",
       "Exec(rm)",
+      "Exec(del)",
+      "Exec(erase)",
+      "Exec(rd)",
+      "Exec(rmdir)",
+      "Exec(Remove-Item)",
+      "Exec(git commit)",
+      "Exec(git push)",
       "Exec(devin cloud drs)",
       "Exec(devin.exe cloud drs)"
     ]
