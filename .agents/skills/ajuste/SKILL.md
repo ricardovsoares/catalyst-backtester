@@ -1,10 +1,24 @@
 ---
 name: ajuste
-description: Aplica uma rodada de feedback de Discovery (itens "Atual -> Esperado")
+description: Aplica uma rodada de feedback de Discovery (itens "atual -> esperado")
   com teste de regressão e 1 linha de log por item. Use quando o usuário enviar
   uma rodada de ajustes.
 model: swe-2-1-high
 ---
+Entrada: itens no formato curto `atual -> esperado`, um por linha, sem as palavras
+Atual e Esperado.
+
+Antes de editar, leia `specs/001-backtester/discovery.md`:
+- o V-xx da rodada é o único V-xx EM ANDAMENTO; se não houver exatamente um,
+  pare e pergunte;
+- o número da próxima rodada vem do Log de rodadas (R-01 se o log estiver vazio).
+
+Regras fixas da rodada:
+- Mude só o V-xx em andamento.
+- Dependência nova: pare e pergunte (Art. V).
+- Teste existente alterado: registre no Log de rodadas e avise na resposta.
+- Acréscimo não pedido só se exigido pela constituição, e sempre declare.
+
 1. Classifique cada item: cosmético, comportamento ou regra/dado.
    Regra/dado: pare esse item e sinalize "Engineering".
 2. Localize por busca e leia só a faixa necessária.
@@ -17,6 +31,6 @@ model: swe-2-1-high
 
 Não faz:
 - Não atualiza contrato, spec nem manual.
-- Não commita (o commit acontece em `aprovar` ou `fechar`).
+- Não faz commit nem push (são do humano).
 - Não toca produção nem lê dados reais (`data/snapshots`).
 - Não apaga, pula nem afrouxa teste.

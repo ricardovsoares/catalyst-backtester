@@ -7,6 +7,20 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
 LINHA_DE_BASE = ".secrets.baseline"
+TMP = RAIZ / "tmp"
+
+
+def ambiente():
+    """Ambiente dos subprocessos: temporários só em tmp/ (specs/ops/rotina-ajuste, D4)."""
+    # a pasta precisa existir, senão o tempfile volta em silêncio para a do sistema
+    TMP.mkdir(exist_ok=True)
+    # sem UTF-8, o detect-secrets no Windows pula em silêncio arquivos acentuados
+    return {
+        **os.environ,
+        "PYTHONUTF8": "1",
+        **dict.fromkeys(("TEMP", "TMP", "TMPDIR"), str(TMP)),
+        "PIP_CACHE_DIR": str(TMP / "pip-cache"),
+    }
 
 
 def arquivos_do_projeto():
@@ -42,6 +56,7 @@ def passos():
             "pip_audit",
             "--strict",
             "--progress-spinner=off",
+            f"--cache-dir={TMP / 'pip-audit-cache'}",
             "--ignore-vuln",
             "CVE-2026-137940",
             "--requirement=requirements-lock.txt",
@@ -51,12 +66,11 @@ def passos():
 
 
 def main() -> int:
-    # sem UTF-8, o detect-secrets no Windows pula em silêncio arquivos acentuados
-    ambiente = {**os.environ, "PYTHONUTF8": "1"}
+    env = ambiente()
     for nome, argumentos in passos():
         print(f"== {nome}", flush=True)
         comando = [sys.executable, "-m", *argumentos]
-        codigo = subprocess.run(comando, cwd=RAIZ, env=ambiente, check=False).returncode
+        codigo = subprocess.run(comando, cwd=RAIZ, env=env, check=False).returncode
         if codigo:
             print(f"HARNESS VERMELHO: {nome}")
             return codigo
