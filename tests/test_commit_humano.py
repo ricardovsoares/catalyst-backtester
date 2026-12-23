@@ -10,6 +10,8 @@ RAIZ = Path(__file__).resolve().parent.parent
 SKILLS = RAIZ / ".agents" / "skills"
 # D2 inclui a spec-leve, além das duas citadas em CA2 a CA4
 GRAVAVAM = ("aprovar", "fechar", "spec-leve")
+# specs/ops/skills-lote2 (D2): aprovar deixou de propor a mensagem de commit
+PROPOEM = ("fechar", "spec-leve")
 
 
 def ler(caminho):
@@ -39,7 +41,7 @@ def test_ca2_nenhuma_skill_manda_commitar():
     assert not mandam, f"skills que mandam commitar: {mandam}"
 
 
-@pytest.mark.parametrize("nome", GRAVAVAM)
+@pytest.mark.parametrize("nome", PROPOEM)
 def test_ca2_ca3_prepara_propoe_e_para(nome):
     texto = skill(nome)
     regras = (

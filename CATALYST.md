@@ -192,18 +192,50 @@ ideia -> prototipar -> rodada R-01 -> ver/testar -> rodada R-02 -> ... -> aprova
 
 **Rodada (R-xx): a unidade de trabalho do Discovery.** O humano revisa o protótipo,
 junta de 3 a 10 itens de feedback e envia todos numa única mensagem, no formato
-"Atual -> Esperado". O agente faz um ciclo só: classifica, localiza, edita, testa e
-registra 1 linha por item no Log de rodadas. Um V-xx (tema ou tela) normalmente
-passa por várias rodadas até ser aprovado.
+curto `atual -> esperado`, um item por linha. O agente faz um ciclo só: classifica,
+localiza, edita, testa e registra 1 linha por item no Log de rodadas. Um V-xx (tema
+ou tela) normalmente passa por várias rodadas até ser aprovado. As regras fixas da
+rodada (só o V-xx em andamento; dependência nova para e pergunta; teste existente
+alterado vai para o Log; acréscimo não pedido só se a constituição exigir, e sempre
+declarado) ficam na skill `ajuste`, não no pedido (P8). A skill descobre sozinha o
+V-xx em andamento e o número da rodada.
+
+**Ciclo do V-xx.** O V-xx ("V" de vibe) é uma iteração do Discovery: um tema ou uma
+tela. A tabela "Decisões V-xx" do `discovery.md` registra o que se decidiu sobre cada
+um:
+
+| Status | Significa | Quem muda |
+|---|---|---|
+| PROPOSTO | Ideia registrada; nada foi feito | Humano (ou o agente, a pedido dele) |
+| EM ANDAMENTO | O humano aceitou o escopo; as rodadas acontecem | Humano |
+| APROVADO | O humano aceitou o resultado | Skill `aprovar`, disparada pelo humano |
+| DESCARTADO | O humano desistiu; o motivo fica em 1 linha | Humano |
+
+- Só um V-xx fica EM ANDAMENTO por vez. Abrir o próximo é decisão do humano: nenhuma
+  skill faz isso. Aceitar o escopo não é aprovar: APROVADO só depois das rodadas.
+- A coluna Testes começa vazia; as rodadas criam os testes e a aprovação os registra.
+- O tema descreve o que o protótipo faz e não cita artigos da constituição: ela vale
+  inteira, sempre (P7). Quem garante os artigos são o AGENTS.md, a skill
+  `verificar-guardrails` e os testes da constituição.
+- **Primeiro protótipo de um V-xx** (no Log, R-00): o pedido traz escopo negativo
+  explícito (só o V-xx em andamento; os PROPOSTOS não entram nem ficam "preparados")
+  e os números que o humano decide (parâmetros, valores iniciais). O "como" é do
+  agente, mas passa por um plano curto aprovado antes do código (P2, P10). A lógica
+  fica separada da tela, para ser testada sem abrir o protótipo.
 
 **Documentação em dois tempos:**
 - Durante a rodada: só código + teste de regressão + 1 linha no Log de rodadas.
-- Na aprovação do V-xx (ou na cristalização): consolidação completa, uma única vez:
-  changelog da spec, contrato, critérios de aceite e manual (somente o que mudou).
+- Na aprovação do V-xx: consolidação, uma única vez e só do que mudou.
+  - Com spec existente (projeto em andamento): changelog da spec, contrato,
+    critérios de aceite e manual.
+  - Sem spec (projeto novo): só o `discovery.md` (status APROVADO e coluna Testes).
+    Nenhum documento novo é criado: a spec nasce na cristalização (4.2) e recebe
+    ali tudo o que os V-xx aprovados decidiram.
 
 **Regras do Discovery:**
 1. Cada iteração recebe um ID rastreável (V-xx); cada rodada registra 1 linha por
-   item no Log de rodadas; o changelog da spec é consolidado na aprovação do V-xx
+   item no Log de rodadas; a consolidação acontece na aprovação do V-xx (Documentação
+   em dois tempos)
 2. Cada ajuste de comportamento ganha teste de regressão (evitar que V-03 quebre
    V-01); ajuste puramente cosmético ganha teste quando houver asserção simples
    (presença de texto, id ou classe); o inventário estrutural (3.4) protege o que já existe
@@ -219,12 +251,15 @@ passa por várias rodadas até ser aprovado.
 **Artefatos do Discovery:**
 - Log de rodadas (1 linha por item: data, rodada, V-xx, mudança, arquivos)
 - Estado atual (curto, num único lugar)
-- Changelog com V-xx na spec existente (consolidado na aprovação)
+- Changelog com V-xx na spec existente (consolidado na aprovação); em projeto novo,
+  a tabela Decisões V-xx cumpre esse papel até a cristalização
 - Testes de regressão por iteração
 - Protótipo funcional (mockup, POC, notebook)
 
 **Anti-patterns do Discovery:**
-- Descobrir sem registrar (V-xx sem changelog)
+- Descobrir sem registrar (V-xx sem linha no Log ou sem status atualizado)
+- Marcar o V-xx APROVADO quando o escopo é aceito (aprovar o escopo não é aprovar o resultado)
+- Criar a spec na aprovação de um V-xx, antes da cristalização
 - Prototipar regra de negócio sem teste
 - Tocar código de produção "só para testar"
 - Acumular mais de 10 iterações sem cristalizar
@@ -282,10 +317,10 @@ adaptador. O nível de modelo segue a seção 6.4.
 | Skill | Modo | Quando | Faz | Não faz | Nível | Quem dispara |
 |---|---|---|---|---|---|---|
 | `ajuste` | Discovery | A cada rodada | Classifica os itens, localiza por busca, edita, cria teste de regressão, roda o teste específico, registra 1 linha por item no Log de rodadas | Não atualiza contrato/spec/manual, não commita, não toca produção | N1 | Humano ou agente |
-| `aprovar` | Discovery | O humano aceitou o V-xx | Consolida o Log de rodadas no changelog, spec, contrato e manual (só o que mudou), roda guardrails e harness, commita | Não abre novo V-xx | N2 | Só o humano |
-| `fechar` | Ambos | Fim da sessão | Atualiza o Estado atual e tasks, commita a sessão, lista pendências | Não reescreve outros documentos | N1 | Só o humano |
+| `aprovar` | Discovery | O humano aceitou o V-xx | Consolida o Log de rodadas (só o que mudou: na spec existente ou, sem spec, no `discovery.md`), marca o V-xx APROVADO e preenche Testes, roda guardrails e harness e termina pedindo o `fechar`, que grava tudo | Não abre novo V-xx; não cria spec antes da cristalização; não grava | N2 | Só o humano |
+| `fechar` | Ambos | Fim da sessão | Atualiza o Estado atual e tasks, roda o harness, grava a sessão (ver regras), lista pendências | Não reescreve outros documentos; não cria commit vazio | N1 | Só o humano |
 | `verificar-guardrails` | Ambos | Antes de concluir ou commitar | Checa a constituição item a item | Não corrige sozinho | N1 | Humano ou agente |
-| `spec-leve` | Engineering | Mudança pequena ou de operação (3.5) | Redige spec, plano e tarefas num único arquivo; depois da aprovação, executa com teste antes da regra, harness e commit | Não executa sem aprovação; não passa dos limites da 3.5 | N2 (N3 para redigir quando mexe em regra) | Só o humano |
+| `spec-leve` | Engineering | Mudança pequena ou de operação (3.5) | Redige spec, plano e tarefas num único arquivo; depois da aprovação, executa com teste antes da regra, harness e gravação (ver regras) | Não executa sem aprovação; não passa dos limites da 3.5 | N2 (N3 para redigir quando mexe em regra) | Só o humano |
 | `spec-nova` | Gate / Engineering | Cristalização ou regra nova | Redige a spec (O QUE e POR QUE) para aprovação | Não escreve código | N3 | Só o humano |
 | `spec-plano` | Engineering | Spec aprovada | Redige o plan com alternativas e riscos | Não escreve código | N3 | Só o humano |
 | `spec-tarefas` | Engineering | Plan aprovado | Gera tasks na ordem de dependência (teste antes da regra) | Não implementa | N2 | Só o humano |
@@ -301,7 +336,18 @@ Regras dos procedimentos:
 - Ferramentas costumam trazer skills próprias (globais, de plugin ou embutidas) que
   entram em toda sessão: confira quais são no aceite do adaptador (13.2), porque
   custam contexto e podem ter riscos (ex.: enviar segredos para fora).
-- `ajuste` nunca commita: o commit acontece em `aprovar` ou `fechar`.
+- **Quem grava (commit e push) é escolha do projeto**, registrada em 1 linha no
+  AGENTS.md. Se for o agente, `fechar` e `spec-leve` commitam. Se for o humano
+  (recomendado para quem está começando), essas skills deixam o trabalho pronto,
+  mostram o resumo do `git status`, propõem a mensagem com `Ref:` e `Assistido-por:`
+  e param; commit e push ficam em `deny` (7.6). `ajuste` e `aprovar` nunca gravam.
+- As skills que gravam (ou propõem a gravação) conferem a branch antes de tudo: na
+  branch principal, param e avisam (7.4). Sem nada a registrar, não criam commit vazio.
+- **Ordem no fim do trabalho:** `aprovar` (se o humano aceitou o V-xx) -> `fechar` ->
+  commit -> push. O Estado atual tem um dono só (`fechar`); por isso `aprovar` não grava
+  e termina pedindo o `fechar`, e o commit da aprovação já sai com o Estado atual
+  coerente com a tabela Decisões V-xx. Commits no meio da sessão servem de ponto de salvamento; o
+  último vem sempre depois do `fechar`.
 - Um procedimento novo só entra na tabela quando for usado em mais de um ciclo.
 
 ### 3.4. Rede de regressão (vale para os dois modos)
@@ -390,8 +436,11 @@ limites, pare e promova a spec leve a spec completa.
 3. **Executar:** em N2, o agente cumpre as tarefas na ordem, escrevendo primeiro o
    teste que falha, e marca cada uma como feita.
 4. **Verificar:** harness verde e `verificar-guardrails`.
-5. **Registrar e gravar:** o agente preenche a seção 7, muda o Status para
-   CONCLUÍDA e faz o commit "<tipo>: <resumo> (spec leve)".
+5. **Registrar e gravar:** o agente preenche a seção 7 com o que de fato aconteceu,
+   muda o Status para CONCLUÍDA e grava "<tipo>: <resumo> (spec leve)" (ou propõe a
+   mensagem, se o commit é do humano, 3.3). A seção 7 é a última coisa atualizada
+   antes do merge: se algo acontece depois (uma prova feita em sessão nova, uma
+   correção à mão), ela é atualizada antes de o PR ser integrado.
 
 Na skill `spec-leve` (3.3), o agente faz os passos 1, 3, 4 e 5; o passo 2 é sempre
 do humano.
@@ -400,6 +449,7 @@ do humano.
 - Spec leve sem plano ou sem tarefas (perde o registro de como a mudança foi feita).
 - Usar a spec leve para fugir do gate quando a mudança não cabe nos limites.
 - Executar antes da aprovação.
+- Integrar o PR com a seção 7 desatualizada ou com item aberto no checklist.
 
 ### 3.6. Perfis por domínio
 
@@ -462,7 +512,8 @@ Discovery                          Gate                         Engineering
 ```
 
 **Checklist da cristalização:**
-- [ ] Todas as decisões V-xx estão documentadas no changelog (Log de rodadas consolidado)
+- [ ] Todas as decisões V-xx estão documentadas: no changelog da spec existente ou, em
+  projeto novo, na tabela Decisões V-xx (todos APROVADOS ou DESCARTADOS, nenhum EM ANDAMENTO)
 - [ ] Testes de regressão cobrem cada decisão
 - [ ] Spec formal criada (ou spec existente promovida a v1.0)
 - [ ] Constituição checada artigo por artigo
@@ -600,6 +651,8 @@ nível, nunca o agente descer.
 
 - **Uma branch por spec ou por V-xx**, integrada por PR. O PR cita a spec ou o V-xx
   e mostra o harness verde.
+- **Checklist do PR:** só se integra com todos os itens marcados. Item aberto não
+  barra o merge sozinho: quem integra confere o checklist e o registro (3.5, seção 7).
 - **Quem pede não é quem revisa** em mudanças de risco alto (7.3).
 - **Agentes em paralelo:** cada agente trabalha em uma branch ou cópia de trabalho
   separada, numa tarefa diferente. Duas sessões nunca editam o mesmo arquivo ao
@@ -645,6 +698,10 @@ estes riscos, que só existem quando um agente trabalha no código:
   skill pelo nome, negue o comando que ela executa (permissão `deny` por prefixo),
   teste o bloqueio com uma sonda inofensiva (ex.: `--help`) e registre o risco
   residual: contorno deliberado (`cmd /c`, comandos encadeados) só é fechado por hook.
+- **Cada sistema tem vários comandos para a mesma ação:** negar `rm` não bloqueia
+  apagar no Windows (`del`, `erase`, `rd`, `rmdir`, `Remove-Item`). Negue todos e
+  prove cada um com uma sonda num alvo inexistente, numa sessão nova (a configuração
+  costuma só valer em sessão nova).
 - **Modos que desligam as travas:** algumas ferramentas têm modos que ignoram as
   permissões do projeto (ex.: modos "bypass" ou "dangerous"). O adaptador registra
   quais são (13.2); eles são proibidos no projeto. Em empresa, a política da
@@ -802,7 +859,7 @@ esteira de integração contínua.
 | **Discovery** | Modo de trabalho exploratório (Vibe Coding): iteração rápida com registro |
 | **Engineering** | Modo de trabalho governado (SDD + Harness): spec antes do código |
 | **Cristalização** | Gate que transforma descoberta em compromisso técnico |
-| **V-xx** | Identificador de iteração no discovery (ex: V-01, V-02) |
+| **V-xx** | Iteração do Discovery ("V" de vibe): um tema ou uma tela (ex.: V-01, V-02), com status PROPOSTO, EM ANDAMENTO, APROVADO ou DESCARTADO (3.1). Não significa "validação" |
 | **T-xxx** | Identificador de tarefa no engineering (ex: T001, T002) |
 | **CA-xx** | Critério de aceite verificável na spec |
 | **Harness** | Conjunto automatizado de testes e validações (gate de qualidade) |
@@ -827,7 +884,7 @@ esteira de integração contínua.
 | Versão | Data | Mudança |
 |---|---|---|
 | 0.1 | 2026-05 | Criação inicial e validação em projeto real |
-| 0.4 (rascunho) | 2026-12 | Em validação no projeto de referência catalyst-backtester: coluna "quem dispara" nas skills (3.3); segurança no harness desde o dia 1, ferramentas por ecossistema e aceite de risco com prazo (3.4); referência do dia 1 na spec leve (3.5); manifesto de snapshot e opções de ambiente (3.6); bloquear o comando e modos que desligam as travas (7.6); projeto individual x ambiente corporativo (10.4); adaptador com skills da ferramenta, modos de permissão, nome exato e custo do modelo (13.2); exemplo público do adaptador do Devin (13.5); letramento com pedidos do dia 1 |
+| 0.4 (rascunho) | 2026-12 | Em validação no projeto de referência catalyst-backtester: coluna "quem dispara" nas skills (3.3); segurança no harness desde o dia 1, ferramentas por ecossistema e aceite de risco com prazo (3.4); referência do dia 1 na spec leve (3.5); manifesto de snapshot e opções de ambiente (3.6); bloquear o comando e modos que desligam as travas (7.6); projeto individual x ambiente corporativo (10.4); adaptador com skills da ferramenta, modos de permissão, nome exato e custo do modelo (13.2); exemplo público do adaptador do Devin (13.5); letramento com pedidos do dia 1. Lote 2 (fim do primeiro V-xx): ciclo e nome do V-xx, primeiro protótipo, formato curto da rodada e aprovação sem spec (3.1); quem grava, conferência da branch e ordem aprovar -> fechar -> commit (3.3); registro antes do merge (3.5, 7.4); vários comandos para apagar (7.6); letramento com pedidos do Discovery |
 | 0.3 | 2026-12 | Nome Catalyst Method; P10 (compreensão antes da aprovação); perfis por domínio (3.6); aprovação proporcional ao risco, trabalho em time, encaixe com Scrum/Kanban e segurança específica de agentes (7.3 a 7.6); métricas de resultado; seção 14 reduzida a apontador, com o conteúdo para iniciantes no letramento v0.3 (Git mínimo, projeto de treino, quando não usar o agente); constituição-modelo (15); tabela de compatibilidade movida para `docs/catalyst/compatibilidade.md`; regras sem referência a um projeto específico |
 | 0.2 | 2026-12 | P8 (contexto mínimo suficiente) e P9 (neutralidade de ferramenta); rodadas R-xx; documentação em dois tempos; procedimentos padrão como skills; níveis de modelo N1-N3; adaptadores por agente e como criá-los; rede de regressão; spec leve; métricas de consumo; guia de letramento e início de projeto (seção 14) |
 
