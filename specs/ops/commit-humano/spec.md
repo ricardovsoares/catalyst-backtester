@@ -60,9 +60,9 @@ projeto vale a linha do `AGENTS.md` até a v0.4 tratar disso (backlog #41).
 
 ## 7. Registro
 Commits: do humano (D1) | Conclusão: 2026-12-23 | Desvios:
-- Sondas na sessão da execução: nenhum deny novo bloqueou (`git commit`, `git push`,
-  `del`, `erase`, `rd`, `rmdir`, `Remove-Item`); nada foi gravado, enviado ou apagado.
-  CA6 está cumprido no arquivo, mas o efeito falta provar em sessão nova.
+- Sondas na sessão da execução: nenhum deny novo bloqueou, porque a configuração só
+vale em sessão nova; nada foi gravado, enviado ou apagado.
+- Sondas em sessão nova (2026-12-23): os 7 comandos bloqueados; CA6 provado.
 - A `spec-leve` recebeu as mesmas regras e testes de `aprovar` e `fechar` (D2 e D3).
 - T1 incluiu também o teste do CA6, e T3 a mudança no `config.json` (D4).
-- A linha do `AGENTS.md` sobre push com confirmação humana ficou; vale a de D1.
+- A linha do `AGENTS.md` sobre push e apagar foi corrigida à mão pelo humano.
