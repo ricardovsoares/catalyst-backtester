@@ -24,6 +24,6 @@ triggers: [user]
 Não faz:
 - Não abre novo V-xx.
 - Não cria documento novo.
-- Não altera o Estado atual (é do `fechar`).
+- Não altera o Estado atual (`abrir` na abertura, `fechar` no fim da sessão).
 - Não reescreve o Log de rodadas (append-only).
 - Não faz commit nem push; não publica sem confirmação humana.

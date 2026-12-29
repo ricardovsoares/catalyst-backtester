@@ -1,11 +1,11 @@
 # Discovery - Painel do backtester
 
-## Estado atual (<= 15 linhas; atualizado pela skill fechar)
-- Última sessão: 2026-12-23 - spec leve `specs/ops/skills-lote2` concluída (skills `aprovar` e `fechar` no lote 2 da v0.4).
+## Estado atual (<= 15 linhas; `abrir` na abertura, `fechar` no fim da sessão)
+- Última sessão: 2026-12-29 - spec leve `specs/ops/skill-abrir` concluída (skill `abrir` criada; prova de parada com V-01 sem edição).
 - Timebox: até 3 V-xx.
 - Feito: V-01 aprovado e integrado (PR #7): protótipo do painel com preços sintéticos, seed fixa, cruzamento de médias, cartões e gráfico estilizado em português.
 - Em andamento: nenhum V-xx.
-- Pendências: integrar a branch `ops-metodo-lote2` por PR.
+- Pendências: integrar a branch `ops-skill-abrir` por PR; ajuste do método sobre os escritores do Estado atual é do humano (D7).
 - Próximo passo: após o merge, decidir se V-02 entra em Discovery, numa branch nova.
 
 ## Decisões V-xx
