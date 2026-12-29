@@ -4,8 +4,13 @@ description: Gera as tasks de um plan aprovado, na ordem de dependência e com t
   antes da regra. Use em Engineering depois que o humano aprovar o plan.
 argument-hint: "<pasta da spec>"
 model: claude-sonnet-5-6-medium
+subagent: true
 triggers: [user]
 ---
+Entrada: `$ARGUMENTS`
+Você não vê a conversa: use só essa entrada e os arquivos. Se ela estiver vazia ou
+faltar informação, pare e diga o que falta.
+
 1. Confirme que o plan está aprovado por um humano; se não, pare.
 2. Leia a spec e o plan da pasta indicada.
 3. Gere as tasks na pasta da spec, numeradas e na ordem de dependência.
@@ -16,7 +21,8 @@ triggers: [user]
 5. Termine com a task do harness completo: `python tools/harness.py`.
 6. Confira a cobertura: todo critério de aceite tem ao menos uma task de teste.
 7. Pare e peça aprovação. Responda em até 10 linhas: arquivo, número de
-   tasks, critérios sem cobertura, dúvidas.
+   tasks, critérios sem cobertura, dúvidas. Indique `implementar` depois da
+   aprovação, ou o `/fechar` para encerrar a sessão.
 
 Não faz:
 - Não implementa.

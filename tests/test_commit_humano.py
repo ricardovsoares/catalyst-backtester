@@ -11,7 +11,8 @@ SKILLS = RAIZ / ".agents" / "skills"
 # D2 inclui a spec-leve, além das duas citadas em CA2 a CA4
 GRAVAVAM = ("aprovar", "fechar", "spec-leve")
 # specs/ops/skills-lote2 (D2): aprovar deixou de propor a mensagem de commit
-PROPOEM = ("fechar", "spec-leve")
+# specs/ops/skills-subagente (D3, D4): spec-leve só redige; só fechar propõe
+PROPOEM = ("fechar",)
 
 
 def ler(caminho):

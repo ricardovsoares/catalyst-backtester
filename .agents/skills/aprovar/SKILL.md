@@ -2,13 +2,18 @@
 name: aprovar
 description: Consolida um V-xx de Discovery já aceito pelo humano nos documentos,
   roda guardrails e harness e termina pedindo o /fechar. Disparada só pelo humano.
-argument-hint: "<V-xx>"
+argument-hint: "<V-xx aceito>"
 model: claude-sonnet-5-6-medium
+subagent: true
 triggers: [user]
 ---
+Entrada: `$ARGUMENTS`
+Você não vê a conversa: use só essa entrada e os arquivos. Se ela estiver vazia ou
+faltar informação, pare e diga o que falta.
+
 1. Antes de qualquer coisa, confira a branch: `git branch --show-current`. Se for a
    principal (`main`), pare e avise.
-2. Confirme qual V-xx foi aceito; se não estiver claro, pergunte e pare.
+2. Confirme qual V-xx foi aceito; se não estiver claro, pare e diga o que falta.
 3. Leia as linhas desse V-xx no Log de rodadas de `specs/001-backtester/discovery.md`.
 4. Na tabela Decisões V-xx do `discovery.md`, marque o V-xx APROVADO e preencha a
    coluna Testes. Depois consolide só o que mudou:

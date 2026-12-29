@@ -4,8 +4,13 @@ description: Redige o plan técnico de uma spec aprovada, com alternativas e ris
   Use em Engineering depois que o humano aprovar a spec.
 argument-hint: "<pasta da spec>"
 model: claude-opus-5-6-medium
+subagent: true
 triggers: [user]
 ---
+Entrada: `$ARGUMENTS`
+Você não vê a conversa: use só essa entrada e os arquivos. Se ela estiver vazia ou
+faltar informação, pare e diga o que falta.
+
 1. Confirme que a spec está aprovada por um humano; se não, pare.
 2. Leia a spec e os artigos de `CONSTITUICAO.md` que ela cita.
 3. Localize por busca o código afetado e leia só as faixas necessárias.
@@ -15,7 +20,8 @@ triggers: [user]
 5. Mostre como o plan respeita os artigos aplicáveis (ex.: look-ahead, XI).
 6. Pacote novo: liste como decisão do humano; não instale.
 7. Pare e peça aprovação. Responda em até 10 linhas: arquivo, escolha
-   principal, riscos, dúvidas.
+   principal, riscos, dúvidas. Indique `spec-tarefas` depois da aprovação, ou o
+   `/fechar` para encerrar a sessão.
 
 Não faz:
 - Não escreve código.

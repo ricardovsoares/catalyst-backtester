@@ -16,8 +16,13 @@ triggers: [user]
    pendência.
 6. Confira que não há segredo, `.env` nem `.parquet` no diff.
 7. Não faça commit: mostre o resumo do `git status`, proponha a mensagem de commit
-   dos arquivos da sessão, com as linhas `Ref: <V-xx ou spec>` e
-   `Assistido-por: <agente>`, e pare. Com harness vermelho, não proponha mensagem.
+   dos arquivos da sessão e pare. Com harness vermelho, não proponha mensagem.
+   Formato, nesta ordem:
+   - título `<tipo>: <resumo>` em 1 linha;
+   - corpo opcional, de até 3 linhas;
+   - `Ref: <V-xx ou spec>`;
+   - `Assistido-por: <agente>`.
+   Entregue também o comando pronto para o humano rodar, com um `-m` por parte.
 8. Responda em até 10 linhas, além do resumo e da mensagem: harness, pendências,
    próximo passo.
 
