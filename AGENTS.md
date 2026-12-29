@@ -30,7 +30,7 @@ Domínio: dados e ML (motor e métricas) + front-end (painel), Python (CATALYST.
   (mudança pequena ou de operação: spec leve, seção 3.5).
 - Senão, Discovery em rodadas: código + teste + 1 linha no Log de rodadas.
 - Só humanos aprovam; toda mudança aponta para um V-xx, spec ou spec leve.
-- Commits com agente levam a linha `Assistido-por: <agente>`.
+- Commit (só o `/fechar` propõe): `<tipo>: <resumo>`, corpo de até 3 linhas, `Ref: <V-xx ou spec>` e `Assistido-por: <agente>`.
 
 ## Comandos
 - Todos os testes (harness completo): python tools/harness.py
@@ -43,6 +43,7 @@ Domínio: dados e ML (motor e métricas) + front-end (painel), Python (CATALYST.
 
 ## Skills
 - Procedimentos em .agents/skills/ (devin skills list). Só o humano dispara: abrir, aprovar, fechar, spec-nova, spec-plano, spec-tarefas, spec-leve, implementar.
+- Sessão sempre no N1; aprovar, spec-nova, spec-plano, spec-tarefas, spec-leve e implementar rodam em subagente (`subagent: true`), que não vê a conversa: passe tudo no argumento.
 
 ## Estado do trabalho
 - specs/001-backtester/discovery.md, seção Estado atual.

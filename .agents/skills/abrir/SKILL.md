@@ -27,7 +27,7 @@ triggers: [user]
 4. Não crie protótipo, não escreva código, não faça commit: mostre o diff do
    `discovery.md` e pare.
 5. Responda em até 10 linhas: V-xx aberto, paradas conferidas, pendências
-   mantidas ou retiradas, próximo passo.
+   mantidas ou retiradas, próximo passo. Indique o `/fechar` para encerrar a sessão.
 
 Não faz:
 - Não aprova o V-xx; só registra o escopo aceito.

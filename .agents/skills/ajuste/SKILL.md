@@ -28,6 +28,7 @@ Regras fixas da rodada:
 5. Registre 1 linha por item no Log de rodadas de `specs/001-backtester/discovery.md`,
    apontando o V-xx.
 6. Responda em até 10 linhas: item -> feito/pendente, arquivos, testes, dúvidas.
+   Indique o `/fechar` no fim da sessão.
 
 Não faz:
 - Não atualiza contrato, spec nem manual.

@@ -1,11 +1,11 @@
 # Discovery - Painel do backtester
 
 ## Estado atual (<= 15 linhas; `abrir` na abertura, `fechar` no fim da sessão)
-- Última sessão: 2026-12-29 - spec leve `specs/ops/skill-abrir` concluída (skill `abrir` criada; prova de parada com V-01 sem edição).
+- Última sessão: 2026-12-29 - spec leve `specs/ops/skills-subagente`: T1 a T5 feitas (skills N2/N3 em subagente; só `fechar` propõe commit).
 - Timebox: até 3 V-xx.
 - Feito: V-01 aprovado e integrado (PR #7): protótipo do painel com preços sintéticos, seed fixa, cruzamento de médias, cartões e gráfico estilizado em português.
 - Em andamento: nenhum V-xx.
-- Pendências: integrar a branch `ops-skill-abrir` por PR; ajuste do método sobre os escritores do Estado atual é do humano (D7).
+- Pendências: na spec `skills-subagente`, acertar o registro de D6, confirmar D8 e D9 e mudar o Status para CONCLUÍDA; conferir o `/session-stats` no primeiro uso de cada skill N2/N3; integrar a branch `ops-skills-subagente` por PR; levar ao método o que a seção 7 dela lista e o ajuste sobre os escritores do Estado atual (humano).
 - Próximo passo: após o merge, decidir se V-02 entra em Discovery, numa branch nova.
 
 ## Decisões V-xx

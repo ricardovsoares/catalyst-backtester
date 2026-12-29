@@ -1,23 +1,35 @@
 ---
 name: implementar
-description: Executa as tasks aprovadas de uma spec com teste que falha, código mínimo
-  e harness. Use em Engineering depois que o humano aprovar as tasks.
+description: Executa as tasks aprovadas de uma spec, completa ou leve, com teste que
+  falha, código mínimo e harness. Use em Engineering depois que o humano aprovar as tasks.
 argument-hint: "<pasta da spec> [tasks]"
 model: claude-sonnet-5-6-medium
+subagent: true
 triggers: [user]
 ---
-1. Confirme que as tasks estão aprovadas por um humano; se não, pare.
-2. Siga a ordem de dependência, uma task por vez.
-3. Escreva o teste e veja-o falhar pelo motivo certo:
+Entrada: `$ARGUMENTS`
+Você não vê a conversa: use só essa entrada e os arquivos. Se ela estiver vazia ou
+faltar informação, pare e diga o que falta.
+
+1. Antes de qualquer coisa, confira a branch: `git branch --show-current`. Se for a
+   principal (`main`), pare e avise.
+2. Confirme no arquivo que as tasks estão aprovadas por um humano; se não, pare. Na
+   spec leve, exija `Status: APROVADA` com nome e data.
+3. Siga a ordem de dependência, uma task por vez.
+4. Escreva o teste e veja-o falhar pelo motivo certo:
    `python -m pytest tests/<arquivo>.py::<nome_do_teste>`.
-4. Escreva o código mínimo para o teste passar e rode-o de novo.
-5. Marque a task como concluída só com o teste verde.
-6. No fim, rode `ruff check .`, `ruff format .` e `python tools/harness.py`.
+5. Escreva o código mínimo para o teste passar e rode-o de novo.
+6. Marque a task como concluída só com o teste verde.
+7. No fim, rode `ruff check .`, `ruff format .` e `python tools/harness.py`.
    Vermelho: corrija o código, nunca o teste; se persistir, pare e relate.
-7. Responda em até 10 linhas: tasks feitas/pendentes, arquivos, harness,
-   dúvidas. Indique `verificar` como próximo passo antes do commit.
+8. Na spec leve, com todas as tasks concluídas e o harness verde, preencha a seção 7
+   e mude o Status para CONCLUÍDA; mantenha APROVADA se houver prova humana pendente.
+9. Responda em até 10 linhas: tasks feitas/pendentes, arquivos, harness,
+   dúvidas. Indique `verificar` como próximo passo e, depois dele, o `/fechar`.
 
 Não faz:
-- Não altera spec sem aprovação: se ela estiver errada ou incompleta, pare.
+- Não altera spec sem aprovação, salvo as marcas das tasks, a seção 7 e o Status da
+  spec leve: se ela estiver errada ou incompleta, pare.
 - Não apaga, pula nem afrouxa teste; não edita snapshots.
 - Não instala pacote sem confirmação humana.
+- Não faz commit nem push.
