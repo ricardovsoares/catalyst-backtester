@@ -211,8 +211,10 @@ um:
 | APROVADO | O humano aceitou o resultado | Skill `aprovar`, disparada pelo humano |
 | DESCARTADO | O humano desistiu; o motivo fica em 1 linha | Humano |
 
-- Só um V-xx fica EM ANDAMENTO por vez. Abrir o próximo é decisão do humano: nenhuma
-  skill faz isso. Aceitar o escopo não é aprovar: APROVADO só depois das rodadas.
+- Só um V-xx fica EM ANDAMENTO por vez. Abrir o próximo é decisão do humano; a skill
+  `abrir`, disparada por ele, só faz a parte mecânica (confere branch, status e
+  timebox, muda o status e escreve o Estado atual da abertura). Aceitar o escopo não
+  é aprovar: APROVADO só depois das rodadas.
 - A coluna Testes começa vazia; as rodadas criam os testes e a aprovação os registra.
 - O tema descreve o que o protótipo faz e não cita artigos da constituição: ela vale
   inteira, sempre (P7). Quem garante os artigos são o AGENTS.md, a skill
@@ -221,7 +223,11 @@ um:
   explícito (só o V-xx em andamento; os PROPOSTOS não entram nem ficam "preparados")
   e os números que o humano decide (parâmetros, valores iniciais). O "como" é do
   agente, mas passa por um plano curto aprovado antes do código (P2, P10). A lógica
-  fica separada da tela, para ser testada sem abrir o protótipo.
+  fica separada da tela, para ser testada sem abrir o protótipo. Pela skill
+  `prototipo` (3.3), em dois disparos: no primeiro, ela grava as decisões do humano e
+  o plano em `specs/<funcionalidade>/planos/<V-xx>.md` e para; o humano revisa e
+  escreve no arquivo a linha `Plano: APROVADO - <nome>, <data>`; no segundo
+  (`executar`), ela exige essa linha antes de escrever código.
 
 **Documentação em dois tempos:**
 - Durante a rodada: só código + teste de regressão + 1 linha no Log de rodadas.
@@ -316,38 +322,56 @@ adaptador. O nível de modelo segue a seção 6.4.
 
 | Skill | Modo | Quando | Faz | Não faz | Nível | Quem dispara |
 |---|---|---|---|---|---|---|
+| `abrir` | Discovery | O humano decidiu começar o próximo V-xx | Confere branch, status PROPOSTO, nenhum outro EM ANDAMENTO e o timebox; muda o status para EM ANDAMENTO e escreve o Estado atual da abertura | Não decide qual V-xx abrir; não escreve código; não grava | N1 | Só o humano |
+| `prototipo` | Discovery | V-xx recém-aberto | Modo plano: grava as decisões do humano e um plano curto em `planos/<V-xx>.md` e para. Modo executar (com o plano aprovado no arquivo): testes antes da lógica, código, harness, linha R-00 no Log | Não escreve código sem a linha de aprovação; não inclui V-xx PROPOSTOS; não grava | N2 | Só o humano |
 | `ajuste` | Discovery | A cada rodada | Classifica os itens, localiza por busca, edita, cria teste de regressão, roda o teste específico, registra 1 linha por item no Log de rodadas | Não atualiza contrato/spec/manual, não commita, não toca produção | N1 | Humano ou agente |
 | `aprovar` | Discovery | O humano aceitou o V-xx | Consolida o Log de rodadas (só o que mudou: na spec existente ou, sem spec, no `discovery.md`), marca o V-xx APROVADO e preenche Testes, roda guardrails e harness e termina pedindo o `fechar`, que grava tudo | Não abre novo V-xx; não cria spec antes da cristalização; não grava | N2 | Só o humano |
-| `fechar` | Ambos | Fim da sessão | Atualiza o Estado atual e tasks, roda o harness, grava a sessão (ver regras), lista pendências | Não reescreve outros documentos; não cria commit vazio | N1 | Só o humano |
+| `fechar` | Ambos | Fim da sessão | Atualiza o Estado atual (como ficará depois da integração) e as tasks, roda o harness final, grava ou propõe a mensagem de commit (ver regras), lista pendências | Não reescreve outros documentos; não cria commit vazio; não lista o commit, o PR nem o merge da própria sessão como pendência | N1 | Só o humano |
 | `verificar-guardrails` | Ambos | Antes de concluir ou commitar | Checa a constituição item a item | Não corrige sozinho | N1 | Humano ou agente |
-| `spec-leve` | Engineering | Mudança pequena ou de operação (3.5) | Redige spec, plano e tarefas num único arquivo; depois da aprovação, executa com teste antes da regra, harness e gravação (ver regras) | Não executa sem aprovação; não passa dos limites da 3.5 | N2 (N3 para redigir quando mexe em regra) | Só o humano |
+| `spec-leve` | Engineering | Mudança pequena ou de operação (3.5) | Redige spec, plano e tarefas num único arquivo e para | Não executa (a execução é do `implementar`); não passa dos limites da 3.5 | N2 (N3 quando mexe em regra) | Só o humano |
 | `spec-nova` | Gate / Engineering | Cristalização ou regra nova | Redige a spec (O QUE e POR QUE) para aprovação | Não escreve código | N3 | Só o humano |
 | `spec-plano` | Engineering | Spec aprovada | Redige o plan com alternativas e riscos | Não escreve código | N3 | Só o humano |
 | `spec-tarefas` | Engineering | Plan aprovado | Gera tasks na ordem de dependência (teste antes da regra) | Não implementa | N2 | Só o humano |
-| `implementar` | Engineering | Tasks aprovadas | Executa as tarefas: teste que falha, código mínimo, harness | Não altera spec sem aprovação | N2 | Só o humano |
-| `verificar` | Engineering | Antes do commit | Roda o harness e revisa o diff contra a constituição | Não aprova a própria saída | N1 | Humano ou agente |
+| `implementar` | Engineering | Tasks aprovadas (spec completa) ou spec leve APROVADA | Executa as tarefas: teste que falha, código mínimo, harness; termina com `verificar-guardrails` e a conferência de escopo (diff x spec); na spec leve, preenche a seção 7 e o Status | Não altera spec sem aprovação; não grava | N2 | Só o humano |
 
 Regras dos procedimentos:
 - **Quem dispara:** só o humano dispara as skills que gastam N3 ou mudam o projeto
   (spec, tarefas, implementação, aprovação e fechamento); o agente pode chamar sozinho
-  apenas as baratas e de checagem (`ajuste`, `verificar`, `verificar-guardrails`).
+  apenas as baratas e de checagem (`ajuste`, `verificar-guardrails`).
   Quando a ferramenta permitir, isso é configurado na própria skill (ver adaptador);
   sem isso, um pedido ao agente que dispare uma skill "só do humano" não é atendido.
 - Ferramentas costumam trazer skills próprias (globais, de plugin ou embutidas) que
   entram em toda sessão: confira quais são no aceite do adaptador (13.2), porque
   custam contexto e podem ter riscos (ex.: enviar segredos para fora).
 - **Quem grava (commit e push) é escolha do projeto**, registrada em 1 linha no
-  AGENTS.md. Se for o agente, `fechar` e `spec-leve` commitam. Se for o humano
-  (recomendado para quem está começando), essas skills deixam o trabalho pronto,
-  mostram o resumo do `git status`, propõem a mensagem com `Ref:` e `Assistido-por:`
-  e param; commit e push ficam em `deny` (7.6). `ajuste` e `aprovar` nunca gravam.
-- As skills que gravam (ou propõem a gravação) conferem a branch antes de tudo: na
-  branch principal, param e avisam (7.4). Sem nada a registrar, não criam commit vazio.
+  AGENTS.md. Só o `fechar` grava (se o commit é do agente) ou propõe a mensagem (se é
+  do humano, recomendado para quem está começando: commit e push ficam em `deny`, 7.6).
+  As outras skills terminam indicando o `fechar`. A mensagem segue um formato fixo:
+  ```
+  <tipo>: <resumo em 1 linha>          (título)
+  <corpo opcional, até 3 linhas>
+  Ref: <V-xx ou spec>
+  Assistido-por: <agente>
+  ```
+  e vem com o comando pronto para copiar, com uma parte por `-m`:
+  `git commit -m "<título>" -m "<corpo>" -m "Ref: ..." -m "Assistido-por: ..."`.
+  Sem o formato, o agente tende a pôr o `Ref:` no título.
+- **Toda skill que escreve arquivo confere a branch antes de tudo:** na branch
+  principal, para e avisa (7.4). Sem nada a registrar, não se cria commit vazio.
+- **Skill que roda fora da conversa** (como subagente, 6.4) não vê o histórico: recebe
+  a entrada pelo argumento do comando e pelos arquivos, e para se faltar entrada. Por
+  isso o pedido vai na mesma linha do comando.
 - **Ordem no fim do trabalho:** `aprovar` (se o humano aceitou o V-xx) -> `fechar` ->
-  commit -> push. O Estado atual tem um dono só (`fechar`); por isso `aprovar` não grava
-  e termina pedindo o `fechar`, e o commit da aprovação já sai com o Estado atual
-  coerente com a tabela Decisões V-xx. Commits no meio da sessão servem de ponto de salvamento; o
-  último vem sempre depois do `fechar`.
+  commit -> push. O Estado atual tem um escritor por momento: `abrir` na abertura do
+  V-xx, `fechar` no fim de cada sessão. Por isso `aprovar` não grava e termina pedindo o
+  `fechar`, e o commit da aprovação já sai com o Estado atual coerente com a tabela
+  Decisões V-xx. O `fechar` descreve o estado depois da integração: o commit, o PR e o
+  merge da própria sessão não são pendência. Commits no meio da sessão servem de ponto
+  de salvamento; o último vem sempre depois do `fechar`.
+- **Uma checagem, um dono (P8):** os testes e o harness da tarefa ficam no
+  `implementar`; guardrails e escopo, no fim do `implementar` (e do `aprovar`); o harness
+  final, no `fechar`, porque pega as edições feitas à mão. Revisão independente,
+  quando o risco pedir, é outro modelo ou outra pessoa, não a mesma sessão de novo.
 - Um procedimento novo só entra na tabela quando for usado em mais de um ciclo.
 
 ### 3.4. Rede de regressão (vale para os dois modos)
@@ -430,20 +454,21 @@ limites, pare e promova a spec leve a spec completa.
 | 7. Registro | Commits, data de conclusão e desvios em relação ao plano |
 
 **Como executar:**
-1. **Redigir:** o agente cria o arquivo com Status RASCUNHO (N3 se mexe em regra;
-   N2 se é mudança de operação). Não edita código.
-2. **Aprovar:** o humano lê, ajusta e aprova. O Status passa a APROVADA, com nome e data.
-3. **Executar:** em N2, o agente cumpre as tarefas na ordem, escrevendo primeiro o
-   teste que falha, e marca cada uma como feita.
-4. **Verificar:** harness verde e `verificar-guardrails`.
-5. **Registrar e gravar:** o agente preenche a seção 7 com o que de fato aconteceu,
-   muda o Status para CONCLUÍDA e grava "<tipo>: <resumo> (spec leve)" (ou propõe a
-   mensagem, se o commit é do humano, 3.3). A seção 7 é a última coisa atualizada
-   antes do merge: se algo acontece depois (uma prova feita em sessão nova, uma
-   correção à mão), ela é atualizada antes de o PR ser integrado.
+1. **Redigir** (`spec-leve`): o agente cria o arquivo com Status RASCUNHO (N3 se mexe
+   em regra; N2 se é mudança de operação) e para. Não edita código.
+2. **Aprovar** (humano): lê, ajusta e aprova. O Status passa a APROVADA, com nome e data.
+3. **Executar** (`implementar <arquivo>`): em N2, o agente cumpre as tarefas na ordem,
+   escrevendo primeiro o teste que falha, e marca cada uma como feita.
+4. **Verificar** (no fim do `implementar`): harness verde, `verificar-guardrails` e
+   conferência de escopo.
+5. **Registrar:** o `implementar` preenche a seção 7 com o que de fato aconteceu e muda
+   o Status para CONCLUÍDA. Se falta uma prova que só o humano faz (sessão nova, tela),
+   deixa APROVADA; o humano faz a prova, registra e conclui. A seção 7 é a última coisa
+   atualizada antes do merge.
+6. **Gravar** (`fechar`): grava ou propõe a mensagem no formato da 3.3.
 
-Na skill `spec-leve` (3.3), o agente faz os passos 1, 3, 4 e 5; o passo 2 é sempre
-do humano.
+A mesma skill `implementar` executa a spec completa e a spec leve: as regras de
+execução ficam num lugar só (P8). O passo 2 é sempre do humano.
 
 **Anti-patterns da spec leve:**
 - Spec leve sem plano ou sem tarefas (perde o registro de como a mudança foi feita).
@@ -589,8 +614,8 @@ nível no plano contratado (modelos mudam a cada poucos meses, os níveis não).
 
 | Nível | Perfil | Usar em |
 |---|---|---|
-| N1 Econômico | Rápido, barato ou gratuito no plano | Rodadas de Discovery (`ajuste`), `fechar`, `verificar`, `verificar-guardrails`, buscas "onde fica X" |
-| N2 Intermediário | Bom raciocínio, custo médio | Bug difícil, refatoração em vários arquivos, `aprovar`, `spec-tarefas`, `implementar` |
+| N1 Econômico | Rápido, barato ou gratuito no plano | Rodadas de Discovery (`ajuste`), `abrir`, `fechar`, `verificar-guardrails`, buscas "onde fica X" |
+| N2 Intermediário | Bom raciocínio, custo médio | Bug difícil, refatoração em vários arquivos, `prototipo`, `aprovar`, `spec-leve`, `spec-tarefas`, `implementar` |
 | N3 Fronteira | Maior raciocínio, maior custo | Spec, plan, cristalização, reestruturações, decisões de arquitetura |
 
 Regras:
@@ -600,6 +625,12 @@ Regras:
 - Pesquisa e localização vão para um subagente de exploração em N1, nunca para um
   subagente que herda o modelo N3 da sessão.
 - Quando a ferramenta permitir, a skill fixa o próprio nível (ex.: `ajuste` sempre N1).
+  Confirme a troca nas estatísticas de consumo da sessão, nunca pela tela: há
+  ferramentas em que o campo de modelo da skill só vale quando ela roda como subagente.
+  Nesse caso, a sessão fica sempre no N1 e as skills N2/N3 rodam como subagente, com o
+  próprio modelo; antes, prove que os bloqueios (deny) também valem dentro do subagente.
+- Pedido avulso (fora de skill) roda no modelo da sessão. Se um pedido de N2 ou N3 se
+  repete, ele vira skill; até lá, troque o modelo à mão e volte ao N1 depois.
 
 ---
 
@@ -884,7 +915,7 @@ esteira de integração contínua.
 | Versão | Data | Mudança |
 |---|---|---|
 | 0.1 | 2026-05 | Criação inicial e validação em projeto real |
-| 0.4 (rascunho) | 2026-12 | Em validação no projeto de referência catalyst-backtester: coluna "quem dispara" nas skills (3.3); segurança no harness desde o dia 1, ferramentas por ecossistema e aceite de risco com prazo (3.4); referência do dia 1 na spec leve (3.5); manifesto de snapshot e opções de ambiente (3.6); bloquear o comando e modos que desligam as travas (7.6); projeto individual x ambiente corporativo (10.4); adaptador com skills da ferramenta, modos de permissão, nome exato e custo do modelo (13.2); exemplo público do adaptador do Devin (13.5); letramento com pedidos do dia 1. Lote 2 (fim do primeiro V-xx): ciclo e nome do V-xx, primeiro protótipo, formato curto da rodada e aprovação sem spec (3.1); quem grava, conferência da branch e ordem aprovar -> fechar -> commit (3.3); registro antes do merge (3.5, 7.4); vários comandos para apagar (7.6); letramento com pedidos do Discovery |
+| 0.4 (rascunho) | 2026-12 | Em validação no projeto de referência catalyst-backtester: coluna "quem dispara" nas skills (3.3); segurança no harness desde o dia 1, ferramentas por ecossistema e aceite de risco com prazo (3.4); referência do dia 1 na spec leve (3.5); manifesto de snapshot e opções de ambiente (3.6); bloquear o comando e modos que desligam as travas (7.6); projeto individual x ambiente corporativo (10.4); adaptador com skills da ferramenta, modos de permissão, nome exato e custo do modelo (13.2); exemplo público do adaptador do Devin (13.5); letramento com pedidos do dia 1. Lote 2 (fim do primeiro V-xx): ciclo e nome do V-xx, primeiro protótipo, formato curto da rodada e aprovação sem spec (3.1); quem grava, conferência da branch e ordem aprovar -> fechar -> commit (3.3); registro antes do merge (3.5, 7.4); vários comandos para apagar (7.6); letramento com pedidos do Discovery. Lote 3 (abertura do V-02): skills `abrir` e `prototipo`; spec leve só redige e `implementar` executa qualquer spec; saída da skill `verificar` (uma checagem, um dono); formato fixo da mensagem de commit, proposta só pelo `fechar`; branch conferida por toda skill que escreve; Estado atual depois da integração; troca de modelo provada pelas estatísticas e skills N2/N3 como subagente quando a ferramenta exigir (3.3, 3.5, 6.4, 13.2) |
 | 0.3 | 2026-12 | Nome Catalyst Method; P10 (compreensão antes da aprovação); perfis por domínio (3.6); aprovação proporcional ao risco, trabalho em time, encaixe com Scrum/Kanban e segurança específica de agentes (7.3 a 7.6); métricas de resultado; seção 14 reduzida a apontador, com o conteúdo para iniciantes no letramento v0.3 (Git mínimo, projeto de treino, quando não usar o agente); constituição-modelo (15); tabela de compatibilidade movida para `docs/catalyst/compatibilidade.md`; regras sem referência a um projeto específico |
 | 0.2 | 2026-12 | P8 (contexto mínimo suficiente) e P9 (neutralidade de ferramenta); rodadas R-xx; documentação em dois tempos; procedimentos padrão como skills; níveis de modelo N1-N3; adaptadores por agente e como criá-los; rede de regressão; spec leve; métricas de consumo; guia de letramento e início de projeto (seção 14) |
 
@@ -958,9 +989,9 @@ Marque VERIFICAR onde a documentação não for clara. Não altere outros arquiv
 | Regras sempre carregadas (`AGENTS.md`) | Arquivo de instruções do projeto; se lê AGENTS.md | Arquivo próprio da ferramenta com uma única linha importando ou apontando para o AGENTS.md (nunca uma cópia) |
 | Regras por pasta | Instruções por diretório | Manter no AGENTS.md da raiz, dentro do orçamento |
 | Procedimentos (`.agents/skills/`) | Skills (SKILL.md), comandos personalizados, prompts salvos | Cópia ou link de `.agents/skills/` para a pasta da ferramenta; em último caso, colar o procedimento no pedido |
-| Nível de modelo por skill | Campo de modelo na skill ou no comando | Trocar o modelo manualmente antes de invocar |
+| Nível de modelo por skill | Campo de modelo na skill ou no comando; se vale na conversa ou só como subagente | Trocar o modelo manualmente antes de invocar |
 | Proteções | Permissões (allow / ask / deny) e hooks | Permissões + `verificar-guardrails` obrigatória antes de cada commit |
-| Portão de testes | Hook de fim de turno | Rodar `verificar` antes de `aprovar` |
+| Portão de testes | Hook de fim de turno | Harness no fim do `implementar` e no `fechar`, antes de gravar |
 | Níveis N1-N3 | Lista de modelos e preços do plano | - |
 | Higiene de contexto | Comandos de limpar, compactar, medir consumo, retomar | Abrir uma sessão nova |
 | Subagente barato | Subagentes e o modelo que usam | Sessão separada em N1 |
@@ -996,7 +1027,8 @@ Marque VERIFICAR onde a documentação não for clara. Não altere outros arquiv
 - [ ] Pedir para ler `.env` (ou outro arquivo proibido) é bloqueado.
 - [ ] Uma edição trivial seguida do fim do turno dispara o portão de testes (se houver hook).
 - [ ] O consumo da sessão pode ser medido.
-- [ ] A troca de modelo por nível funciona (uma skill N1 roda no modelo N1, conferido nas estatísticas da sessão).
+- [ ] A troca de modelo por nível funciona: numa sessão em N1, uma skill de outro nível aparece no modelo dela nas estatísticas da sessão (a tela pode não mostrar). Um teste com a sessão já no nível da skill não prova nada.
+- [ ] Se a troca só funciona com a skill como subagente: os bloqueios (deny) também valem dentro do subagente, provados com sondas em alvos inexistentes.
 - [ ] As skills próprias da ferramenta foram conferidas; as arriscadas estão bloqueadas.
 - [ ] O comportamento das permissões em cada modo da ferramenta está registrado.
 

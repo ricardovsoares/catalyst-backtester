@@ -172,11 +172,16 @@ voltas; uma tarefa confusa, 50. **Pedido claro = menos voltas = menos custo.**
 - **Compactar**: troca o histórico por um resumo. Economiza, mas perde detalhe.
 - **Retomar**: reabre a última sessão com o histórico. Útil só no mesmo assunto.
 - **Regra de ouro**: uma sessão, um assunto. Mudou de tela ou de tema, limpe.
-- **Dois hábitos**: conferir o modelo ativo antes de cada pedido (é fácil esquecer de
-  trocar) e medir o consumo no fim (comando de estatísticas da sessão, no adaptador).
-  Caso real do projeto de referência: uma sessão com várias tarefas chegou a 45
-  mensagens e cerca de 2 milhões de tokens de entrada em cache, e um pedido de N2
+- **Dois hábitos**: conferir o modelo ativo antes de cada pedido avulso (é fácil
+  esquecer de trocar) e medir o consumo no fim (comando de estatísticas da sessão, no
+  adaptador). Caso real do projeto de referência: uma sessão com várias tarefas chegou
+  a 45 mensagens e cerca de 2 milhões de tokens de entrada em cache, e um pedido de N2
   rodou no N3 porque o modelo tinha sido trocado por engano.
+- **A tela pode enganar sobre o modelo.** No projeto de referência, uma skill com
+  modelo fixado rodou 100% no modelo da sessão (o campo só valia com a skill como
+  subagente), e um teste antigo "passou" só porque a sessão já estava no nível da
+  skill. Prova de modelo é sempre pelas estatísticas da sessão, começando de outro
+  nível.
 
 ### A6. Ferramentas e permissões
 
@@ -220,8 +225,8 @@ skill. Pesquisa ou revisão -> subagente. Sistema externo -> MCP.
 
 Caso real de injeção de instruções: no projeto de referência, uma página de
 documentação oficial consultada pelo agente trazia texto dirigido a agentes ("use
-esta API de busca"). O agente não seguiu e registrou o fato no relatório da skill
-`verificar`, como manda o Art. IX da constituição. Fonte "oficial" não é garantia.
+esta API de busca"). O agente não seguiu e registrou o fato no relatório de revisão
+da sessão, como manda o Art. IX da constituição. Fonte "oficial" não é garantia.
 
 Você continua responsável pelo resultado: a IA propõe e executa, o humano aprova (P2).
 
@@ -479,7 +484,8 @@ Domínio: <front-end | back-end/API | mobile | infraestrutura | dados> (CATALYST
 - Mexe em regra de negócio, dado ou código de produção? Engineering: spec antes
   (mudança pequena ou de operação: spec leve, CATALYST.md 3.5).
 - Senão, Discovery em rodadas: código + teste + 1 linha no Log de rodadas.
-- Commit e push: <do humano | do agente>. Do humano: as skills propõem a mensagem e param.
+- Commit e push: <do humano | do agente>. Do humano: só o fechar propõe a mensagem, no formato do CATALYST.md 3.3, e para.
+- Modelo: a sessão fica no N1; skills N2/N3 fixam o próprio modelo (como subagente, se a ferramenta exigir).
 
 ## Comandos
 - Todos os testes: <comando>. Teste específico: <comando>.
@@ -489,8 +495,8 @@ Domínio: <front-end | back-end/API | mobile | infraestrutura | dados> (CATALYST
 
 ## Skills
 - Procedimentos em .agents/skills/ (a ferramenta já carrega nome e descrição de cada
-  uma). Só o humano dispara: aprovar, fechar, spec-nova, spec-plano, spec-tarefas,
-  spec-leve, implementar.
+  uma). Só o humano dispara: abrir, prototipo, aprovar, fechar, spec-nova, spec-plano,
+  spec-tarefas, spec-leve, implementar.
 
 ## Estado do trabalho
 - specs/<NNN>-<nome>/discovery.md, seção Estado atual.
@@ -597,7 +603,7 @@ Campos extras de uma ferramenta (modelo, gatilho, dica de argumento) estão no a
 | "Faça o sistema todo" num único pedido | O agente inventa requisitos e arquitetura | Spec ou rodadas pequenas, com critério de pronto |
 | Uma conversa que nunca termina | Custo cresce a cada volta; o agente esquece o início | Uma sessão por assunto; estado no `discovery.md` |
 | Arquivo de regras gigante | Custo fixo alto e regras ignoradas | AGENTS.md curto; procedimentos em skills |
-| Aprovar sem ler o diff, ou sem entender | Erros e dívida técnica silenciosos | Ler o diff, pedir explicação (P10), rodar o harness, usar a skill `verificar` |
+| Aprovar sem ler o diff, ou sem entender | Erros e dívida técnica silenciosos | Ler o diff, pedir explicação (P10), rodar o harness, conferir o relatório de escopo do `implementar` |
 | Deixar o agente instalar pacotes à vontade | Risco de segurança e de licença | Pacote novo só com sua aprovação (`CATALYST.md` 7.6) |
 | Trabalhar sem commit antes de uma mudança grande | Não dá para voltar atrás | Commit antes; se der errado, reverter (A0) |
 | Copiar a mesma regra em vários arquivos | Versões divergentes; o agente segue a errada | Um dono por informação (P8) |
@@ -688,7 +694,28 @@ Restrições: até ~80 linhas; só redija, não execute nada ainda.
 Resposta: em até 5 linhas.
 ```
 
-**Discovery: primeiro protótipo de um V-xx (N2, em duas etapas):**
+**Discovery: abrir o próximo V-xx (pela skill, N1):** numa branch nova a partir da
+principal atualizada:
+```
+/abrir V-xx
+```
+Confira no `git diff` o status e o Estado atual antes de seguir.
+
+**Discovery: primeiro protótipo de um V-xx (pela skill, N2, em dois disparos):**
+```
+/prototipo V-xx <decisões: números, regras e o que a tela mostra, numa linha>
+```
+A skill grava as decisões e um plano curto em `specs/<funcionalidade>/planos/<V-xx>.md`
+e para. Leia o plano com cuidado: é ali que aparecem as ambiguidades (no projeto de
+referência, a definição de drawdown estava errada no plano e foi corrigida com um
+caso de teste calculado à mão). Ajuste o arquivo e escreva nele
+`Plano: APROVADO - <nome>, <data>`. Depois:
+```
+/prototipo V-xx executar
+```
+
+**Primeiro protótipo sem a skill** (ferramenta sem skills ou sem troca de modelo;
+pedido avulso, troque o modelo para o N2 antes):
 ```
 Objetivo: criar o protótipo inicial do V-xx (Discovery; CATALYST.md 3.1).
 Escopo: SÓ o V-xx, que está EM ANDAMENTO no discovery.md. Os PROPOSTOS
@@ -706,9 +733,6 @@ discovery.md, só a linha do Log; não faça commit.
 Resposta do passo 2: em até 10 linhas, arquivos, harness e o comando
 para abrir o protótipo.
 ```
-Leia o plano com cuidado: é ali que aparecem as ambiguidades (no projeto de
-referência, a definição de drawdown estava errada no plano e foi corrigida com um
-caso de teste calculado à mão).
 
 **Discovery: rodada (N1, pela skill):**
 ```
@@ -726,25 +750,20 @@ precisa dizer o V-xx nem repetir as regras: a skill cuida disso.
 Depois `/fechar`, confira no `git diff` se o Estado atual e a tabela Decisões V-xx
 dizem a mesma coisa, e só então grave.
 
-**Abrir o próximo V-xx (humano):** na tabela, mude o próximo de PROPOSTO para EM
-ANDAMENTO, numa branch nova a partir da principal atualizada, e mande o pedido do
-primeiro protótipo dele.
-
-**Spec leve de operação (pela skill, N2 para redigir):**
+**Spec leve de operação (pela skill, N2):** tudo na mesma linha do comando, porque a
+skill pode rodar fora da conversa e só recebe o argumento:
 ```
-/spec-leve
-Mudança de operação "<nome>", em specs/ops/<nome>/spec.md.
-Decisões:
-- D1: <...>
-- D2: <...>
-Leia antes: <só as seções e arquivos que a mudança toca>.
-Restrições: até ~60 linhas. Resposta: em até 5 linhas.
+/spec-leve Mudança de operação "<nome>", em specs/ops/<nome>/spec.md. Decisões: D1: <...>. D2: <...>. Leia antes: <só as seções e arquivos que a mudança toca>. Restrições: até ~60 linhas. Resposta: em até 5 linhas.
 ```
-A skill já confere a branch, lê a 3.5, confere os limites, redige com Status RASCUNHO
-e para. Você aprova à mão (Status APROVADA, nome e data) e depois pede, na mesma
-sessão: "Spec leve <arquivo> aprovada. Execute; não faça commit nem push."
+A skill confere a branch, lê a 3.5, confere os limites, redige com Status RASCUNHO e
+para. Você aprova à mão (Status APROVADA, nome e data) e executa:
+```
+/implementar specs/ops/<nome>
+```
+Ele termina com guardrails e conferência de escopo, preenche a seção 7 e conclui a
+spec (ou deixa APROVADA se faltar prova sua). Depois, `/fechar` e grave.
 Se a mudança mexe em permissão, prove o bloqueio numa sessão nova, com sondas em
-alvos inexistentes, antes de marcar a spec como CONCLUÍDA.
+alvos inexistentes, antes de concluir.
 
 ---
 

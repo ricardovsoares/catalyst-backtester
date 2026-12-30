@@ -1,11 +1,11 @@
 # Discovery - Painel do backtester
 
 ## Estado atual (<= 15 linhas; `abrir` na abertura, `fechar` no fim da sessão)
-- Última sessão: 2026-12-30 - spec leve `specs/ops/skills-ajustes` CONCLUÍDA: `verificar` excluída e absorvida pelo `implementar`; nova skill `prototipo`; `spec-nova`, `spec-plano` e `spec-tarefas` param na `main`.
+- Última sessão: 2026-12-30 - spec leve `specs/ops/metodo-lote3` CONCLUÍDA: lote 3 do método (v0.4, commit 46384b4 do catalyst-method) trazido para `CATALYST.md`, `docs/catalyst/` e a versão no `AGENTS.md`: inclui o que as specs `skills-subagente` e `skills-ajustes` listavam para o método.
 - Timebox: até 3 V-xx.
 - Feito: V-01 aprovado e integrado (PR #7): protótipo do painel com preços sintéticos, seed fixa, cruzamento de médias, cartões e gráfico estilizado em português.
 - Em andamento: nenhum V-xx.
-- Pendências (humano): na spec `skills-subagente`, acertar o registro de D6 na seção 7 e confirmar D8 e D9; conferir o `/session-stats` no primeiro uso de cada skill N2/N3, incluindo `prototipo`; levar ao método o que a seção 7 de `skills-subagente` e de `skills-ajustes` lista e o ajuste sobre os escritores do Estado atual.
+- Pendências (humano): na spec `skills-subagente`, acertar o registro de D6 na seção 7 e confirmar D8 e D9; conferir o `/session-stats` no primeiro uso de cada skill N2/N3, incluindo `prototipo`; decidir se a seção 6 (Subagentes) do adaptador precisa de ajuste (desvio registrado em `metodo-lote3`).
 - Próximo passo: decidir se V-02 entra em Discovery; se sim, numa branch nova, `/abrir` e depois `/prototipo V-02 <decisões>`.
 
 ## Decisões V-xx
