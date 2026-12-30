@@ -18,11 +18,19 @@
 - Lê `.agents/skills/<nome>/SKILL.md` direto (formato aberto). Não precisa de cópia.
 - Campos extras aceitos: `model`, `argument-hint`, `allowed-tools`, `permissions`,
   `triggers`, `subagent`, `agent`.
-- `model` fixa o nível da skill (mesmos valores de `--model`).
+- `model` fixa o nível da skill (mesmos valores de `--model`), **mas só troca o modelo
+  com `subagent: true`**. Rodando na conversa, a skill fica no modelo da sessão
+  (testado em 2026-12-29 com nome completo, nome curto e `triggers: [user]`). Por isso:
+  sessão sempre no N1; skills N1 na conversa; skills N2/N3 com `subagent: true`.
+- Como subagente, a skill não vê a conversa: a entrada vem por `$ARGUMENTS` (o texto
+  na mesma linha do comando) e pelos arquivos; a tela não mostra a troca de modelo
+  (só o `/session-stats`).
 - Quem dispara (CATALYST.md 3.3): `triggers: [user]` nas skills só do humano
-  (aprovar, fechar, spec-nova, spec-plano, spec-tarefas, spec-leve, implementar);
-  `[user, model]` (padrão) em ajuste, verificar e verificar-guardrails.
-- Com `subagent: true` ou `agent:`, `allowed-tools` e `permissions` NÃO se aplicam.
+  (abrir, prototipo, aprovar, fechar, spec-nova, spec-plano, spec-tarefas, spec-leve,
+  implementar); `[user, model]` (padrão) em ajuste e verificar-guardrails.
+- Com `subagent: true` ou `agent:`, os campos `allowed-tools` e `permissions` da
+  própria skill NÃO se aplicam. Os denies do projeto continuam valendo dentro do
+  subagente (provado em 2026-12-29: `git commit --dry-run` e `del` bloqueados).
 - Invocar: `/nome` na sessão. Conferir: `devin skills list` (`devin skills show <nome>`
   para ver o que uma skill faz).
 - Skills da própria ferramenta entram em toda sessão. Ex.: `upload-secrets` (embutida)
@@ -81,10 +89,13 @@ Exemplo do plano usado no projeto de referência (dez/2026). Confira o seu plano
 - Modelo padrão dos subagentes: `subagent_model` na configuração do usuário.
   Definir como o modelo N1, para buscas baratas (seção 6.4).
 
-## 7. Teste de aceite (2026-12-22)
+## 7. Teste de aceite (2026-12-22, revisto em 2026-12-29)
 - Leitura do `.env` bloqueada pela permissão deny: OK.
-- 10 skills reconhecidas em `devin skills list`: OK.
-- Skill N1 rodou no `swe-2-1-high` (conferido em `/session-stats`): OK.
+- Skills reconhecidas em `devin skills list`: OK.
+- Troca de modelo pela skill: na conversa, NÃO troca; como subagente (`subagent: true`),
+  sessão em `swe-2-1-high` e skill em `claude-sonnet-5-6-medium` deu 100% Sonnet no
+  `/session-stats`: OK. (O "OK" de 2026-12-22 não valia: a sessão já estava no N1.)
+- Denies do projeto dentro do subagente: OK.
 - Skills da ferramenta conferidas; `upload-secrets` bloqueada por deny: OK.
 - Permissões por modo: valem nos modos normais; ignoradas no `dangerous`.
 
@@ -92,6 +103,9 @@ Exemplo do plano usado no projeto de referência (dez/2026). Confira o seu plano
 - Importação de outras ferramentas vem ligada por padrão: desligar no dia 1.
 - `CLAUDE.md` vira regra no Devin: não manter no projeto.
 - Skill como subagente ignora `allowed-tools`: restringir pelo perfil (`agent:`).
+- Campo `model` da skill na conversa é ignorado em silêncio; nas estatísticas pode
+  aparecer "Unknown model" com 0 tokens. Use `subagent: true` para N2/N3.
+- Teste de modelo começando no mesmo nível da skill não prova nada: comece de outro.
 - Denies do projeto não valem no modo `dangerous`; deny por prefixo não pega
   contorno deliberado (`cmd /c`, comandos encadeados): só hook fecharia.
 - Configuração não recarrega sozinha: vale em sessão nova (sair e abrir de novo;
