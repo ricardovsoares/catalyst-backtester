@@ -42,8 +42,8 @@ Domínio: dados e ML (motor e métricas) + front-end (painel), Python (CATALYST.
 - Leia por seção; nunca leia arquivos grandes inteiros. Saídas de comando curtas.
 
 ## Skills
-- Procedimentos em .agents/skills/ (devin skills list). Só o humano dispara: abrir, aprovar, fechar, spec-nova, spec-plano, spec-tarefas, spec-leve, implementar.
-- Sessão sempre no N1; aprovar, spec-nova, spec-plano, spec-tarefas, spec-leve e implementar rodam em subagente (`subagent: true`), que não vê a conversa: passe tudo no argumento.
+- Procedimentos em .agents/skills/ (devin skills list). Só o humano dispara: abrir, aprovar, fechar, spec-nova, spec-plano, spec-tarefas, spec-leve, implementar, prototipo.
+- Sessão sempre no N1; aprovar, spec-nova, spec-plano, spec-tarefas, spec-leve, implementar e prototipo rodam em subagente (`subagent: true`), que não vê a conversa: passe tudo no argumento.
 
 ## Estado do trabalho
 - specs/001-backtester/discovery.md, seção Estado atual.

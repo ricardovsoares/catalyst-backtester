@@ -20,14 +20,15 @@ triggers: [user]
    - Última sessão: `<data> - <V-xx> aberto`.
    - Em andamento: `<V-xx>, escopo aceito pelo humano em <data>`.
    - Pendências: inclui primeiro protótipo, R-00.
-   - Próximo passo: plano do R-00.
+   - Próximo passo: plano do R-00, com `/prototipo <V-xx> <decisões>`.
    Use a data de hoje em AAAA-MM-DD no lugar de `<data>`. Mantenha Timebox e
    Feito; tire só pendências comprovadamente resolvidas; na dúvida, mantenha e
    avise.
 4. Não crie protótipo, não escreva código, não faça commit: mostre o diff do
    `discovery.md` e pare.
 5. Responda em até 10 linhas: V-xx aberto, paradas conferidas, pendências
-   mantidas ou retiradas, próximo passo. Indique o `/fechar` para encerrar a sessão.
+   mantidas ou retiradas. Indique `/prototipo <V-xx> <decisões>` como próximo passo
+   e o `/fechar` para encerrar a sessão.
 
 Não faz:
 - Não aprova o V-xx; só registra o escopo aceito.

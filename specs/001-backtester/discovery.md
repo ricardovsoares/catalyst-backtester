@@ -1,12 +1,12 @@
 # Discovery - Painel do backtester
 
 ## Estado atual (<= 15 linhas; `abrir` na abertura, `fechar` no fim da sessão)
-- Última sessão: 2026-12-29 - spec leve `specs/ops/skills-subagente`: T1 a T5 feitas (skills N2/N3 em subagente; só `fechar` propõe commit).
+- Última sessão: 2026-12-30 - spec leve `specs/ops/skills-ajustes` CONCLUÍDA: `verificar` excluída e absorvida pelo `implementar`; nova skill `prototipo`; `spec-nova`, `spec-plano` e `spec-tarefas` param na `main`.
 - Timebox: até 3 V-xx.
 - Feito: V-01 aprovado e integrado (PR #7): protótipo do painel com preços sintéticos, seed fixa, cruzamento de médias, cartões e gráfico estilizado em português.
 - Em andamento: nenhum V-xx.
-- Pendências: na spec `skills-subagente`, acertar o registro de D6, confirmar D8 e D9 e mudar o Status para CONCLUÍDA; conferir o `/session-stats` no primeiro uso de cada skill N2/N3; integrar a branch `ops-skills-subagente` por PR; levar ao método o que a seção 7 dela lista e o ajuste sobre os escritores do Estado atual (humano).
-- Próximo passo: após o merge, decidir se V-02 entra em Discovery, numa branch nova.
+- Pendências (humano): na spec `skills-subagente`, acertar o registro de D6 na seção 7 e confirmar D8 e D9; conferir o `/session-stats` no primeiro uso de cada skill N2/N3, incluindo `prototipo`; levar ao método o que a seção 7 de `skills-subagente` e de `skills-ajustes` lista e o ajuste sobre os escritores do Estado atual.
+- Próximo passo: decidir se V-02 entra em Discovery; se sim, numa branch nova, `/abrir` e depois `/prototipo V-02 <decisões>`.
 
 ## Decisões V-xx
 | V-xx | Tema | Status | Testes |

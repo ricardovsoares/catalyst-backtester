@@ -41,8 +41,9 @@ def test_ca2_aprovar_nao_propoe_commit_e_pede_fechar():
 
 def test_ca3_fechar_descreve_o_estado_depois_do_commit():
     trechos = (
-        "Descreva o estado depois do commit proposto",
-        "não liste o commit da própria sessão como pendência",
+        # specs/ops/skills-ajustes (D3)
+        "Descreva o estado depois da integração",
+        "não liste o commit, o PR nem o merge da própria sessão como pendência",
     )
     assert not faltando(skill("fechar"), trechos)
 

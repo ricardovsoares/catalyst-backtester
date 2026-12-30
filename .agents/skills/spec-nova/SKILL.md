@@ -11,14 +11,16 @@ Entrada: `$ARGUMENTS`
 Você não vê a conversa: use só essa entrada e os arquivos. Se ela estiver vazia ou
 faltar informação, pare e diga o que falta.
 
-1. Reúna a origem: V-xx aprovados em `specs/001-backtester/discovery.md`,
+1. Antes de qualquer coisa, confira a branch: `git branch --show-current`. Se for a
+   principal (`main`), pare e avise.
+2. Reúna a origem: V-xx aprovados em `specs/001-backtester/discovery.md`,
    `docs/c1-decisoes.md` e o pedido do humano. Leia só as seções necessárias.
-2. Leia os artigos de `CONSTITUICAO.md` que o tema toca.
-3. Redija a spec na pasta da funcionalidade em `specs/`: problema e porquê, escopo
+3. Leia os artigos de `CONSTITUICAO.md` que o tema toca.
+4. Redija a spec na pasta da funcionalidade em `specs/`: problema e porquê, escopo
    e fora de escopo, regras numeradas, critérios de aceite testáveis,
    dados usados, riscos e artigos aplicáveis.
-4. Marque o que não souber como "[A DEFINIR]"; não invente regra.
-5. Pare e peça aprovação. Responda em até 10 linhas: arquivo, regras
+5. Marque o que não souber como "[A DEFINIR]"; não invente regra.
+6. Pare e peça aprovação. Responda em até 10 linhas: arquivo, regras
    principais, dúvidas em aberto. Indique `spec-plano` depois da aprovação, ou o
    `/fechar` para encerrar a sessão.
 
