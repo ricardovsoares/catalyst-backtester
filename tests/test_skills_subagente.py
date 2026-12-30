@@ -13,8 +13,10 @@ SUBAGENTES = {
     "spec-nova": "claude-opus-5-6-medium",
     "spec-plano": "claude-opus-5-6-medium",
     "spec-tarefas": "claude-sonnet-5-6-medium",
+    # specs/ops/skills-ajustes (D4)
+    "prototipo": "claude-sonnet-5-6-medium",
 }
-NA_CONVERSA = ("abrir", "ajuste", "fechar", "verificar", "verificar-guardrails")
+NA_CONVERSA = ("abrir", "ajuste", "fechar", "verificar-guardrails")
 GRAVAM = (*SUBAGENTES, "abrir", "ajuste")
 PROPOE_MENSAGEM = re.compile(r"prop(onha|õe|or|ondo) a mensagem", re.IGNORECASE)
 
@@ -120,7 +122,7 @@ def test_ca4_quem_grava_termina_no_fechar(nome):
     ultimo = re.split(r" \d+\. ", corpo.split("Não faz:")[0])[-1]
     assert "`/fechar`" in ultimo
     if nome == "implementar":
-        assert ultimo.index("`verificar`") < ultimo.index("`/fechar`")
+        assert ultimo.index("`verificar-guardrails`") < ultimo.index("`/fechar`")
     if nome == "ajuste":
         assert "fim da sessão" in ultimo
 
